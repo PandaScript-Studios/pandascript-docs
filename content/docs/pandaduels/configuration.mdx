@@ -20,6 +20,19 @@ A few settings are only read when the server starts. Restart the server after ch
 - `ranked.start-elo`, `ranked.k-factor`, `ranked.placement-matches`, `ranked.placement-k-factor`, `ranked.floor`
 - `betting.tax`
 - `leaderboards.refresh-seconds`
+- `update-checker`
+
+## Update checker
+
+```yaml title="config.yml"
+update-checker: true
+```
+
+| Key | Default | What it does |
+|---|---|---|
+| `update-checker` | `true` | Checks for a newer PandaDuels at start and every 6 hours. When one is out, the console shows a warning and staff with `pandaduels.admin` get a message with a download link when they join. Set it to `false` to turn the check off. |
+
+The request carries the PandaDuels version this server runs and nothing else, though like any web request the update server sees the address it came from. Added in 1.0.2.
 
 ## Storage
 
