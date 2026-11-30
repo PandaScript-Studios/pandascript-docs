@@ -1,0 +1,26 @@
+{
+  "title": "Plugin",
+  "defaultOpen": true,
+  "pages": [
+    "installation",
+    "getting-your-license-key",
+    "on-server-mode",
+    "configuration",
+    "moderation-and-escalation",
+    "consent",
+    "storage",
+    "voicesentinel-cloud",
+    "web-dashboard",
+    "voice-reports",
+    "commands-and-permissions",
+    "word-lists",
+    "custom-commands",
+    "discord-webhooks",
+    "placeholders",
+    "data-export",
+    "updating",
+    "try-it",
+    "developer-api",
+    "troubleshooting"
+  ]
+}

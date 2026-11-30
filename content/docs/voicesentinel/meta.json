@@ -1,0 +1,11 @@
+{
+  "title": "VoiceSentinel",
+  "description": "Voice chat moderation",
+  "root": true,
+  "icon": "voicesentinel",
+  "pages": [
+    "index",
+    "plugin",
+    "processor"
+  ]
+}

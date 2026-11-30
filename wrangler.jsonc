@@ -4,7 +4,7 @@
 	"account_id": "358769c88b1af55cd1f03015b7fed886",
 	"compatibility_date": "2026-11-30",
 	"assets": {
-		"directory": "./dist",
+		"directory": "./out",
 		"html_handling": "auto-trailing-slash",
 		"not_found_handling": "404-page"
 	},

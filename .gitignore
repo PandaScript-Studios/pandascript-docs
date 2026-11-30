@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # wrangler
 .wrangler/
+
+# next
+.next/
+out/
+next-env.d.ts
+.source/

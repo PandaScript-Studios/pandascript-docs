@@ -1,23 +1,23 @@
 # PandaScript Docs
 
-Source for [docs.pandascript.dev](https://docs.pandascript.dev): setup guides and reference for PandaScript plugins. Built with [Astro Starlight](https://starlight.astro.build) and served as a static Cloudflare Worker.
+Source for [docs.pandascript.dev](https://docs.pandascript.dev): setup guides and reference for PandaScript plugins. Built with [Fumadocs](https://fumadocs.dev) on Next.js, exported as static files and served by a Cloudflare Worker.
 
 ## Layout
 
-- `src/content/docs/<product>/`: one folder per product. Each folder gets its own sidebar (a "topic"), set up in `astro.config.mjs`.
-- `src/assets/<product>/`: images used by that product's pages.
-- `src/components/ProductGrid.astro`: the product cards on the home page.
-- `src/styles/`: fonts and the PandaScript theme.
+- `content/docs/<product>/`: one folder per product. Its `meta.json` has `"root": true`, which makes it a tab in the sidebar's product switcher, and lists the page order.
+- `content/docs/index.mdx`: the home page with a card per product.
+- `app/global.css`: colours. `lib/layout.shared.tsx`: logo and header links.
+- MDX components available in every page without imports: `Callout`, `Cards`/`Card`, `Steps`/`Step`, `Tabs`/`Tab`.
 
 ## Adding a product
 
-1. Make `src/content/docs/<product>/index.md` and the pages under it. Each page needs `title`, `description` and `sidebar.order` in its frontmatter.
-2. Add a topic for it in `astro.config.mjs` and a card in `ProductGrid.astro`.
+1. Make `content/docs/<product>/index.mdx`, its pages, and a `meta.json` with `"root": true` and the page order.
+2. Add it to `content/docs/meta.json` and a `Card` on the home page.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Local preview at http://localhost:4321 |
-| `npm run check` | Type and content checks |
+| `npm run dev` | Local preview at http://localhost:3000 |
+| `npm run types:check` | Type checks |
 | `npm run deploy` | Check, build and deploy to docs.pandascript.dev |

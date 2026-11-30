@@ -1,0 +1,28 @@
+---
+title: "Certbot"
+description: "Run the following command to create your SSL certificates."
+---
+
+Run the following command to create your SSL certificates
+
+<Callout type="warn">
+
+First, stop the nginx service if it's running, or anything running on port 80.
+
+</Callout>
+
+```bash
+certbot certonly --standalone -d <yourdomain>
+```
+
+Now, test your nginx configuration
+
+```bash
+nginx -t
+```
+
+If all is good, restart nginx:
+
+```bash
+sudo systemctl restart nginx
+```

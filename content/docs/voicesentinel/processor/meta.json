@@ -1,0 +1,15 @@
+{
+  "title": "Processor",
+  "defaultOpen": true,
+  "pages": [
+    "installation",
+    "configuration",
+    "huggingface-models",
+    "running-the-processor",
+    "securing-your-processor",
+    "certbot",
+    "pterodactyl-setup",
+    "updating-the-egg",
+    "troubleshooting"
+  ]
+}

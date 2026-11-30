@@ -1,0 +1,21 @@
+{
+  "title": "PandaDuels",
+  "description": "Duels and practice",
+  "root": true,
+  "icon": "pandaduels",
+  "pages": [
+    "index",
+    "installation",
+    "arenas",
+    "kits",
+    "queues-and-ranked",
+    "duels-and-bets",
+    "parties-and-tournaments",
+    "spectating-and-stats",
+    "lobby-and-signs",
+    "configuration",
+    "commands-and-permissions",
+    "placeholders-and-api",
+    "troubleshooting"
+  ]
+}
