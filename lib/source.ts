@@ -20,10 +20,13 @@ const docs = defineDocs({
 // meta.json "icon" names a product icon in public/icons, shown in the product switcher.
 function productIcon<T extends { icon?: unknown }>(node: T): T {
   if (typeof node.icon === 'string') {
+    // Fixed size: the sidebar only sizes <svg> icons, so a percentage-sized <img> grows to its natural width there.
     node.icon = createElement('img', {
       src: `/icons/${node.icon}.svg`,
       alt: '',
-      style: { imageRendering: 'pixelated', width: '100%', height: '100%' },
+      width: 16,
+      height: 16,
+      style: { imageRendering: 'pixelated', width: '1rem', height: '1rem', objectFit: 'contain', flexShrink: 0 },
     });
   }
   return node;
