@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import voicesentinelIcon from '../assets/voicesentinel-icon.svg';
+import pandaduelsIcon from '../assets/pandaduels-icon.svg';
+
+const products = [
+	{
+		name: 'VoiceSentinel',
+		blurb: 'Voice chat moderation for Paper and Folia, with Simple Voice Chat and PlasmoVoice.',
+		icon: voicesentinelIcon,
+		href: '/voicesentinel/',
+		tags: ['Paper', 'Folia', 'Premium'],
+	},
+	{
+		name: 'PandaDuels',
+		blurb: 'Duels and practice: ranked Elo queues, parties, tournaments and bets.',
+		icon: pandaduelsIcon,
+		href: '/pandaduels/',
+		tags: ['Paper', 'Folia', 'Free', 'Open source'],
+	},
+];
+---
+
+<div class="products not-content">
+	{
+		products.map((p) => (
+			<a class="product" href={p.href}>
+				<Image src={p.icon} alt="" width={56} height={56} class="icon" />
+				<div>
+					<h2>{p.name}</h2>
+					<p>{p.blurb}</p>
+					<ul>
+						{p.tags.map((t) => (
+							<li>{t}</li>
+						))}
+					</ul>
+				</div>
+				<span class="go" aria-hidden="true">→</span>
+			</a>
+		))
+	}
+</div>
+
+<style>
+	.products {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+		gap: 1.25rem;
+		margin-top: 1rem;
+	}
+	.product {
+		position: relative;
+		display: flex;
+		gap: 1.1rem;
+		align-items: flex-start;
+		padding: 1.4rem 3rem 1.4rem 1.4rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.6rem;
+		background: color-mix(in srgb, var(--sl-color-gray-6) 70%, transparent);
+		color: var(--sl-color-white);
+		text-decoration: none;
+		transition:
+			border-color 0.15s,
+			box-shadow 0.15s,
+			transform 0.15s;
+	}
+	.product:hover {
+		border-color: var(--sl-color-gray-2);
+		box-shadow: 0 0 24px rgb(255 255 255 / 0.08);
+		transform: translateY(-2px);
+	}
+	.icon {
+		flex: none;
+		image-rendering: pixelated;
+	}
+	h2 {
+		margin: 0;
+		font-family: var(--ps-display);
+		font-size: 1.15rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+	}
+	p {
+		margin: 0.35rem 0 0.75rem;
+		color: var(--sl-color-gray-2);
+		font-size: 0.95rem;
+		line-height: 1.5;
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		font-size: 0.72rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		padding: 0.15rem 0.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		color: var(--sl-color-gray-2);
+	}
+	.go {
+		position: absolute;
+		right: 1.2rem;
+		top: 1.3rem;
+		color: var(--sl-color-gray-3);
+		transition: transform 0.15s;
+	}
+	.product:hover .go {
+		transform: translateX(3px);
+		color: var(--sl-color-white);
+	}
+</style>
