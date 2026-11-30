@@ -1,6 +1,6 @@
 ---
 title: "On-Server Mode"
-description: "On-Server Mode (processor_connection_mode: LOCAL) runs the speech engine on the same machine as your Minecraft server."
+description: "On-Server Mode runs the speech engine on your Minecraft server. No Docker, no separate processor. Covers Double Check, live detection, RAM and privacy."
 sidebar:
   order: 3
 ---

@@ -1,6 +1,6 @@
 ---
 title: "Moderation and escalation"
-description: "The strike number decides what happens: report, warn or mute."
+description: "How VoiceSentinel decides what to do with a flagged word: tiers, escalation steps, strike window, unconfirmed hits, network strikes, the mute ladder and the appeal message."
 sidebar:
   order: 5
 ---

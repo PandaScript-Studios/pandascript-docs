@@ -1,6 +1,6 @@
 ---
 title: "Storage"
-description: "The storage block sets where mute history, strikes, the mute ladder count and the voice report log are kept."
+description: "Where VoiceSentinel keeps mute history, strikes and voice reports: SQLite (default) or MySQL/MariaDB shared between servers."
 sidebar:
   order: 7
 ---

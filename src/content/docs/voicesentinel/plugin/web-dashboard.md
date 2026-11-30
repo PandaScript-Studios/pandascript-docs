@@ -1,6 +1,6 @@
 ---
 title: "Web dashboard"
-description: "The plugin can serve a small operator console in the browser: live status, sessions, moderation (reports, mutes, transcripts), and statistics."
+description: "Embedded web console: login, roles, first-time tour, activity log (superuser), and console-only web account management."
 sidebar:
   order: 9
 ---

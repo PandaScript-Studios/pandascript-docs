@@ -1,6 +1,6 @@
 ---
 title: "Data export"
-description: "VoiceSentinel can copy moderation data into a MySQL or MariaDB database of your choice."
+description: "Optionally copy mutes, strikes, reports, transcripts and flagged audio into your own MySQL or MariaDB database, for dashboards, ticket bots and appeal sites."
 sidebar:
   order: 16
 ---

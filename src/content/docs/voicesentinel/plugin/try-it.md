@@ -1,6 +1,6 @@
 ---
 title: "Try it"
-description: "You can hear VoiceSentinel work on the public demo server, try.pandascript.dev."
+description: "Try VoiceSentinel on the public demo server."
 sidebar:
   order: 18
 ---

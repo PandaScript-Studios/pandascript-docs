@@ -1,6 +1,6 @@
 ---
 title: "Updating"
-description: "On start the plugin upgrades config.yml itself."
+description: "Updating the VoiceSentinel plugin: what happens to your config, the speech engine and your word list."
 sidebar:
   order: 17
 ---

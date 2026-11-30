@@ -1,6 +1,6 @@
 ---
 title: "Configuration"
-description: "Everything here lives in plugins/VoiceSentinel/config.yml."
+description: "Plugin config.yml: license, processor mode (PUBLIC/LOCAL/CUSTOM), consent, moderation, mute ladder, audio capture and live detection, storage, Cloud, voice reports, web dashboard, Discord, telemetry and languages."
 sidebar:
   order: 4
 ---

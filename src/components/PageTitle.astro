@@ -1,0 +1,42 @@
+---
+// GitBook-style header: section breadcrumb, title, then the page description as a lead line.
+const { entry, id } = Astro.locals.starlightRoute;
+const products: Record<string, string> = { voicesentinel: 'VoiceSentinel', pandaduels: 'PandaDuels' };
+const sections: Record<string, string> = { plugin: 'Plugin', processor: 'Processor' };
+const parts = id.split('/');
+let crumb = parts.length > 1 ? products[parts[0]] : undefined;
+if (crumb && parts.length > 2 && sections[parts[1]]) crumb += ` – ${sections[parts[1]]}`;
+
+// Skip the lead line when it would only repeat the page's first paragraph.
+const plain = (text: string) => text.replace(/[`*_[\]()]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const description = entry.data.description;
+const firstParagraph = (entry.body ?? '').replace(/^import .*$/gm, '').trim().split(/\n\s*\n/)[0] ?? '';
+const showLead = description && !plain(firstParagraph).startsWith(plain(description).replace(/\.$/, ''));
+---
+
+{crumb && <p class="ps-crumb">{crumb}</p>}
+<h1 id="_top">{entry.data.title}</h1>
+{showLead && <p class="ps-lead">{description}</p>}
+
+<style>
+	.ps-crumb {
+		margin: 0 0 0.4rem;
+		font-size: 0.8rem;
+		font-weight: 500;
+		color: var(--sl-color-text-accent);
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(1.9rem, 3.2vw, 2.4rem);
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
+	}
+	.ps-lead {
+		margin: 0.75rem 0 0;
+		font-size: 1.15rem;
+		line-height: 1.6;
+		color: var(--sl-color-gray-3);
+	}
+</style>

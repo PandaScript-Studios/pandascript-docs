@@ -5,19 +5,22 @@ import starlightSidebarTopics from 'starlight-sidebar-topics';
 
 export default defineConfig({
 	site: 'https://docs.pandascript.dev',
+	prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
 	integrations: [
 		starlight({
-			title: 'PandaScript Docs',
+			title: 'PandaScript',
 			description: 'Setup guides and reference for PandaScript plugins and services.',
-			logo: { src: './src/assets/pandascript-logo.png', alt: 'PandaScript' },
+			logo: { src: './src/assets/pandascript-logo.png', alt: '' },
+			components: { PageTitle: './src/components/PageTitle.astro' },
 			favicon: '/favicon-32x32.png',
 			head: [{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } }],
-			customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],
+			customCss: ['@fontsource-variable/inter', './src/styles/theme.css'],
 			social: [
 				{ icon: 'discord', label: 'Discord', href: 'https://discord.gg/CzJvE4G5cU' },
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/PandaScript-Studios' },
 			],
 			lastUpdated: true,
+			expressiveCode: { styleOverrides: { borderRadius: '0.75rem' } },
 			plugins: [
 				starlightSidebarTopics(
 					[

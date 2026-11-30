@@ -1,6 +1,6 @@
 ---
 title: "Hugging Face models and sizing"
-description: "The processor uses faster-whisper-compatible models from Hugging Face for speech-to-text."
+description: "Choose the right faster-whisper model and how much RAM to allocate by player count and concurrent speakers."
 sidebar:
   order: 3
 ---

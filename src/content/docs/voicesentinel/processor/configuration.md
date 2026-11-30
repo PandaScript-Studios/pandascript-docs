@@ -1,6 +1,6 @@
 ---
 title: "Configuration"
-description: "Config file: config.json in the processor directory."
+description: "Processor config.json: pool flags, server, transcription, audio, processing, recordings, response, CORS, LLM profanity, report_buffer, console."
 sidebar:
   order: 2
 ---

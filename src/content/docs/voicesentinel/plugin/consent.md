@@ -1,6 +1,6 @@
 ---
 title: "Consent"
-description: "The consent block sets how players agree to voice moderation."
+description: "How players agree to voice moderation: a join notice or a confirm/deny menu, the /voiceconsent command and rules_version."
 sidebar:
   order: 6
 ---

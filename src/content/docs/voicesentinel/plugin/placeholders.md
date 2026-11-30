@@ -1,6 +1,6 @@
 ---
 title: "Placeholders"
-description: "VoiceSentinel registers a PlaceholderAPI expansion with the identifier voicesentinel."
+description: "PlaceholderAPI placeholders from VoiceSentinel: mute state, time left, reason, strikes and consent."
 sidebar:
   order: 15
 ---

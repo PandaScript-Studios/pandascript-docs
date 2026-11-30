@@ -1,6 +1,6 @@
 ---
 title: "Updating the egg"
-description: "When a new version of the VoiceSentinel Processor egg is released (e.g. updated install script or startup command), use this process so your existing Pterodactyl server gets the new behavior."
+description: "Update the VoiceSentinel Processor egg in Pterodactyl from older versions and apply the new startup command."
 sidebar:
   order: 8
 ---

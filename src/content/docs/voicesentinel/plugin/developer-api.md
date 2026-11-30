@@ -1,6 +1,6 @@
 ---
 title: "Developer API"
-description: "VoiceSentinel fires four Bukkit events that other plugins can listen to."
+description: "Listen to VoiceSentinel events from your own plugin: flags, voice mutes, unmutes and strikes. Event classes, getters, threads and build setup."
 sidebar:
   order: 19
 ---

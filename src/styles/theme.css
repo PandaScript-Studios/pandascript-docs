@@ -1,143 +1,201 @@
-/* PandaScript look: black and white, Orbitron headings, like pandascript.dev. */
+/* GitBook-like look: clean, Inter everywhere, blue accent, soft panels. */
 :root {
-	--sl-font: 'Inter Variable', system-ui, sans-serif;
-	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
-	--ps-display: 'Orbitron', 'Inter Variable', sans-serif;
-	--sl-content-width: 48rem;
-}
-
-:root[data-theme='dark'] {
-	--sl-color-accent-low: #1b1b1f;
-	--sl-color-accent: #d3d3d3;
-	--sl-color-accent-high: #ffffff;
-	--sl-color-white: #ffffff;
-	--sl-color-gray-1: #ececec;
-	--sl-color-gray-2: #c8c8c8;
-	--sl-color-gray-3: #9b9b9b;
-	--sl-color-gray-4: #5f5f5f;
-	--sl-color-gray-5: #2b2b2b;
-	--sl-color-gray-6: #141414;
-	--sl-color-black: #050505;
-	--sl-color-bg-nav: rgb(5 5 5 / 0.85);
-	--sl-color-bg-sidebar: #070707;
-	--sl-color-hairline-light: #1d1d1d;
-	--sl-color-hairline: #191919;
+	--sl-font: 'Inter Variable', system-ui, -apple-system, sans-serif;
+	--sl-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--sl-content-width: 46rem;
+	--sl-text-h2: 1.6rem;
+	--sl-text-h3: 1.25rem;
+	--ps-radius: 0.75rem;
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: #ececec;
-	--sl-color-accent: #111111;
-	--sl-color-accent-high: #000000;
-	--sl-color-white: #0a0a0a;
-	--sl-color-gray-1: #1a1a1a;
-	--sl-color-gray-2: #303030;
-	--sl-color-gray-3: #555555;
-	--sl-color-gray-4: #8a8a8a;
-	--sl-color-gray-5: #d0d0d0;
-	--sl-color-gray-6: #eeeeee;
-	--sl-color-gray-7: #f6f6f6;
+	--sl-color-accent-low: #e8effc;
+	--sl-color-accent: #346ddb;
+	--sl-color-accent-high: #1f4fb0;
+	--sl-color-white: #16171a;
+	--sl-color-gray-1: #24262b;
+	--sl-color-gray-2: #3d4047;
+	--sl-color-gray-3: #686c75;
+	--sl-color-gray-4: #9a9ea6;
+	--sl-color-gray-5: #dfe1e5;
+	--sl-color-gray-6: #f1f2f4;
+	--sl-color-gray-7: #f7f7f8;
 	--sl-color-black: #ffffff;
+	--sl-color-bg-nav: #ffffff;
+	--sl-color-bg-sidebar: #ffffff;
+	--sl-color-hairline: #eceef1;
+	--sl-color-hairline-light: #eceef1;
+	--sl-color-hairline-shade: #dfe1e5;
+	--ps-panel: #f7f7f8;
 }
 
-/* Headings and the site title use the brand display face. */
-.site-title,
-.sl-markdown-content :is(h1, h2, h3),
-h1#_top,
-.hero h1 {
-	font-family: var(--ps-display);
-	letter-spacing: 0.02em;
+:root[data-theme='dark'] {
+	--sl-color-accent-low: #18264a;
+	--sl-color-accent: #6e9bf0;
+	--sl-color-accent-high: #b9cdf7;
+	--sl-color-white: #f2f3f5;
+	--sl-color-gray-1: #e3e5e9;
+	--sl-color-gray-2: #c3c6cc;
+	--sl-color-gray-3: #969aa3;
+	--sl-color-gray-4: #6a6e77;
+	--sl-color-gray-5: #34363c;
+	--sl-color-gray-6: #1d1e22;
+	--sl-color-black: #121315;
+	--sl-color-bg-nav: #121315;
+	--sl-color-bg-sidebar: #121315;
+	--sl-color-hairline: #24262b;
+	--sl-color-hairline-light: #24262b;
+	--sl-color-hairline-shade: #2c2e33;
+	--ps-panel: #191a1d;
+}
+
+/* Header: plain bar, rounded search in the middle. */
+.header {
+	border-bottom: 1px solid var(--sl-color-hairline);
 }
 .site-title {
-	font-weight: 800;
+	font-weight: 600;
 	font-size: 1.05rem;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
+	color: var(--sl-color-white);
+	gap: 0.6rem;
 }
 .site-title img {
-	border-radius: 0.35rem;
+	height: 2rem;
+	width: 2rem;
+	border-radius: 0.45rem;
 }
-h1#_top {
-	font-weight: 800;
+site-search > button {
+	border-radius: 999px;
+	border: 1px solid var(--sl-color-gray-5);
+	background: var(--sl-color-black);
+}
+@media (min-width: 50rem) {
+	site-search > button {
+		min-width: 24rem;
+	}
+}
+
+/* Sidebar: a soft rounded panel inset from the edge, like GitBook. */
+@media (min-width: 50rem) {
+	.sidebar-pane {
+		border-inline-end: none;
+	}
+	.sidebar-content {
+		background: var(--ps-panel);
+		border-radius: 1rem;
+		margin: 1rem 0 1rem 1rem;
+		padding: 1rem 0.75rem;
+		min-height: calc(100% - 2rem);
+	}
+}
+.sidebar-content summary .large {
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	font-size: clamp(1.6rem, 3vw, 2.3rem);
+	color: var(--sl-color-gray-2);
+}
+.sidebar-content a {
+	border-radius: 0.5rem;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-3);
+}
+.sidebar-content a:hover {
+	color: var(--sl-color-white);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-text-accent);
+	font-weight: 600;
+}
+
+/* Content type: bold sentence-case headings, comfortable reading size. */
+.sl-markdown-content {
+	font-size: 1rem;
+	line-height: 1.75;
+}
+.sl-markdown-content :is(h2, h3, h4) {
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	color: var(--sl-color-white);
 }
 .sl-markdown-content h2 {
-	font-weight: 600;
-	font-size: 1.35rem;
-	padding-top: 0.5rem;
-	border-top: 1px solid var(--sl-color-hairline);
-	margin-top: 2.5rem;
+	margin-top: 2.75rem;
 }
-.sl-markdown-content h3 {
-	font-weight: 600;
-	font-size: 1.05rem;
-}
-
-/* Quiet dot grid behind the page, as on the listing images. */
-:root[data-theme='dark'] body {
-	background-color: var(--sl-color-black);
-	background-image: radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
-	background-size: 22px 22px;
-}
-:root[data-theme='dark'] .sidebar-pane {
-	background-color: var(--sl-color-bg-sidebar);
-}
-
-/* Links: white with a soft underline instead of a colour. */
 .sl-markdown-content a:not(:where(.not-content *)) {
-	color: var(--sl-color-white);
-	text-decoration-color: var(--sl-color-gray-4);
-	text-underline-offset: 0.2em;
+	color: var(--sl-color-text-accent);
+	text-decoration: none;
+	font-weight: 500;
 }
 .sl-markdown-content a:not(:where(.not-content *)):hover {
-	text-decoration-color: var(--sl-color-white);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
-/* Current page in the sidebar gets the brand glow. */
-:root[data-theme='dark'] .sidebar-content a[aria-current='page'] {
-	background: #ffffff;
-	color: #000000;
-	box-shadow: 0 0 14px rgb(255 255 255 / 0.18);
+/* Inline code and tables as rounded panels. */
+.sl-markdown-content code:not(pre code) {
+	background: var(--sl-color-gray-6);
+	border: 1px solid var(--sl-color-hairline-shade);
+	border-radius: 0.35rem;
+	padding: 0.1em 0.35em;
+	font-size: 0.86em;
+	font-weight: 600;
 }
-
-/* Tables and code read as panels. */
 .sl-markdown-content table {
 	display: table;
 	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 1px solid var(--sl-color-hairline-shade);
+	border-radius: var(--ps-radius);
+	overflow: hidden;
 	font-size: 0.92rem;
 }
 .sl-markdown-content :is(th, td) {
-	border-color: var(--sl-color-hairline-light);
+	border: none;
+	border-bottom: 1px solid var(--sl-color-hairline);
+	padding: 0.7rem 0.9rem;
+}
+.sl-markdown-content tr:last-child td {
+	border-bottom: none;
 }
 .sl-markdown-content th {
-	font-family: var(--ps-display);
+	background: var(--ps-panel);
 	font-weight: 600;
-	font-size: 0.75rem;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-}
-.sl-markdown-content code:not(pre code) {
-	background: var(--sl-color-gray-6);
-	border: 1px solid var(--sl-color-hairline-light);
-	border-radius: 0.3rem;
-	padding: 0.1em 0.35em;
+	color: var(--sl-color-white);
 }
 
-/* Landing hero: glowing title and logo, as on pandascript.dev. */
+/* Asides: rounded, lighter tint. */
+.starlight-aside {
+	border-radius: var(--ps-radius);
+	border-inline-start-width: 0;
+	border: 1px solid color-mix(in srgb, var(--sl-color-asides-border) 35%, transparent);
+}
+
+/* Right-hand "On this page": quieter. */
+starlight-toc a {
+	font-size: 0.82rem;
+}
+starlight-toc a[aria-current='true'] {
+	color: var(--sl-color-text-accent);
+	font-weight: 600;
+}
+
+/* Top-level sidebar links read like the others, not like group labels. */
+.sidebar-content a.large {
+	font-size: 0.9rem;
+	font-weight: 500;
+}
+.sidebar-content a.large[aria-current='page'] {
+	font-weight: 600;
+}
+
+/* Home page: less empty space above the product cards. */
+.hero {
+	padding-block: 2.5rem 1.5rem;
+}
 .hero h1 {
-	font-weight: 800;
-	text-transform: uppercase;
-	letter-spacing: 0.06em;
-}
-:root[data-theme='dark'] .hero h1 {
-	text-shadow:
-		0 0 18px rgb(255 255 255 / 0.35),
-		0 0 42px rgb(255 255 255 / 0.12);
-}
-.hero img {
-	border-radius: 1.25rem;
-	max-width: 15rem;
-}
-:root[data-theme='dark'] .hero img {
-	filter: drop-shadow(0 0 22px rgb(211 211 211 / 0.35));
+	font-weight: 700;
+	letter-spacing: -0.025em;
 }

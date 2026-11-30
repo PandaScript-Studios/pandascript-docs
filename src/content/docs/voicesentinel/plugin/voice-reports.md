@@ -1,6 +1,6 @@
 ---
 title: "Voice reports & transcript buffer"
-description: "Rolling in-memory buffer of final transcripts per player."
+description: "Transcript buffer, voice_report options, /reportvoice, /viewreport, /reportinbox, and optional processor report_buffer."
 sidebar:
   order: 10
 ---
