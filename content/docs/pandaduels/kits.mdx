@@ -74,14 +74,14 @@ Rules are switches on a kit. Turn one on with `/pd kit rule <kit> <rule> on`.
 | `no_bows` | Bows and crossbows can't be shot. |
 | `health_scale` | Players' max health is set to `max-health`. |
 | `void_out` | A player is out when more than 2 blocks below the floor. |
-| `build_height_limit` | Blocks can't be placed above the build limit. See the note below. |
-| `no_friendly_fire` | Teammates can't hurt each other. See the note below. |
+| `build_height_limit` | Blocks can't be placed more than `build-height` blocks above the floor. Without it, building kits have no height cap. |
+| `no_friendly_fire` | Teammates can't hurt each other. New kits start with it on. |
 | `instant_respawn_rounds` | From round 2 on, the next round starts without a countdown. |
 | `own_inventory` | Players fight with their own items instead of the kit's. |
 
 <Callout>
 
-In the current version, `build_height_limit` and `no_friendly_fire` don't change anything, because both already apply to every kit: blocks can never be placed above `build-height`, and teammates can never hurt each other.
+Kits from 1.0.0 are updated on the first start of 1.0.1: every kit gets `no_friendly_fire`, and every building kit gets `build_height_limit`, so they behave as before. When friendly fire is on, hits on a teammate don't count toward a boxing goal and a teamkill gives no kill.
 
 </Callout>
 
@@ -102,7 +102,6 @@ A built-in kit called `own` (display name "Own items") has `own_inventory` and `
 Some behaviour applies to every kit, whatever its rules:
 
 - Players can't move out of the arena bounds, and falling below them is out.
-- Teammates can't hurt each other.
 - Players can't move during the countdown, and hunger doesn't drop during the countdown or between rounds.
 - A player holding a totem of undying in either hand uses it as normal.
 - Kit items are marked. If one turns up outside a match (dropped, picked up, in a hopper, in an inventory at join), it is removed.

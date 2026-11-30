@@ -110,7 +110,7 @@ match:
 | `match.allow-containers` | `false` | Let players in a match open chests and other containers inside the arena. Off by default, because kit items could be hidden in them. |
 | `match.sudden-death-seconds` | `60` | After a kit's time limit is reached, how many more seconds before the match ends in a draw. At least 10. |
 
-In `win-commands` and `lose-commands`, `{winner}`, `{loser}` and `{kit}` are filled in. In a win command, `{winner}` is the winner it runs for and `{loser}` lists the losers. In a lose command it is the other way round. For example:
+In `win-commands` and `lose-commands`, `{winner}`, `{loser}` and `{kit}` are filled in. `{player}` is the player the command runs for: the winner in a win command, the loser in a lose command. In a win command, `{winner}` is the winner it runs for and `{loser}` lists the losers. In a lose command it is the other way round. For example:
 
 ```yaml title="config.yml"
 match:

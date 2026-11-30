@@ -104,11 +104,7 @@ start-elo + (old Elo − start-elo) × season-keep
 
 With the defaults (`start-elo: 1000`, `season-keep: 0.5`), a player at 1400 goes to 1200 and a player at 800 goes to 900. Set `ranked.season-keep: 0` for a full reset to the starting Elo.
 
-<Callout type="warn">
-
-Players who are online keep their old numbers in memory until they rejoin, and a match they finish before rejoining saves the old numbers back. Run the season reset while nobody is online, or restart the server straight after it.
-
-</Callout>
+The reset applies to online and offline players straight away.
 
 ## Developer hook
 

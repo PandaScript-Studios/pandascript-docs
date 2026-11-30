@@ -103,7 +103,7 @@ See [Kits](/pandaduels/kits/).
 |---|---|
 | `/pd matches` | Lists running matches: id, kit, arena, phase, round and players. |
 | `/pd end <player>` | Ends that player's match with no result. Bets are refunded and stats are not counted. |
-| `/pd resetstats <player>` | Deletes all of a player's stats. Use it while they are offline. |
+| `/pd resetstats <player>` | Deletes all of a player's stats. |
 | `/pd season reset [confirm]` | Without `confirm`, explains the season reset. With `confirm`, runs it. |
 | `/pd tournament start <kit> [team size] [signup seconds]` | Starts a tournament. |
 | `/pd tournament cancel` | Cancels the tournament. |
@@ -120,7 +120,7 @@ See [Kits](/pandaduels/kits/).
 | `pandaduels.use` | everyone | `/duel` (accept, deny, rematch, toggle, claim), `/leave`, `/stats`, `/leaderboard`, `/duelhistory`, `/kiteditor`, `/tournament`. |
 | `pandaduels.duel` | everyone | Sending duel requests. |
 | `pandaduels.duel.stake` | everyone | Stake duels, where the loser's items go to the winner. |
-| `pandaduels.queue` | everyone | `/queue`. |
+| `pandaduels.queue` | everyone | `/queue`, queue signs and the queue menus in lobby items. |
 | `pandaduels.party` | everyone | `/party`. |
 | `pandaduels.spectate` | everyone | `/spectate`. |
 | `pandaduels.bypass.requests` | op | Sending duel requests to players who turned them off. |
@@ -129,6 +129,5 @@ See [Kits](/pandaduels/kits/).
 
 <Callout>
 
-Queue signs and the queue menus opened from lobby items don't check `pandaduels.queue`. To stop a group from queueing, also keep them away from those signs and items.
 
 </Callout>

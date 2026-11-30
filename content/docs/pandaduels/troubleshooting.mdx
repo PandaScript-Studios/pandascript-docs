@@ -39,12 +39,12 @@ The `OK:` line shows: whether the lobby is set, how many arenas are ready, how m
 
 - PvP is off in that world, or a protection plugin such as WorldGuard denies PvP where the arena is. Allow PvP there.
 - The kit has `no_damage`, `boxing`, `sumo`, `spleef` or `tnt_run`. These rules make hits do no damage on purpose.
-- The two players are on the same team. Teammates can never hurt each other.
+- The two players are on the same team and the kit has `no_friendly_fire`.
 
 ### Players can't place or break blocks
 
 - The kit needs `build` (place, and break what was placed), `break_any` (break anything) or `spleef` (break snow, sand and gravel).
-- Blocks can't be placed higher than `build-height` blocks above the arena's lowest spawn. Raise it with `/pd kit setting <kit> build-height <value>`.
+- With `build_height_limit`, blocks can't be placed higher than `build-height` blocks above the arena's lowest spawn. Raise it with `/pd kit setting <kit> build-height <value>`.
 - A `spleef` kit only lets players place blocks if `build` is also on.
 
 ### Players are out as soon as the round starts
@@ -79,9 +79,9 @@ That happens while `lobby-items.enabled` is `true` and a lobby is set. Turn lobb
 
 The kit was changed with `/pd kit save`, so their saved layout no longer held the same items. They can arrange it again with `/kiteditor <kit>`.
 
-### A player's stats came back after /pd resetstats or a season reset
+### A kit is missing after a restart
 
-The player was online. Online players keep their stats in memory and their next match saves them back. Reset stats while the player is offline, and run season resets with nobody online or restart straight after.
+The console shows an error naming the kit. Usually it was saved on a newer Minecraft version than the server runs. The other kits still load, and the broken one stays in `kits.yml` untouched. Make the kit again on this server version, or run the version it was saved on.
 
 ### Console warnings
 
