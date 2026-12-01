@@ -1,0 +1,30 @@
+---
+title: Privacy and data sources
+description: What PandaGuard stores, for how long, and where its data comes from.
+---
+
+## Privacy
+
+- **Cross-network reputation is keyed by HMAC.** To learn whether an address is behaving like a proxy, PandaGuard keeps counters keyed by a keyed hash of the address. No IP addresses are stored in that shared reputation.
+- **Your network's own data stays yours.** Checks, players, IPs, notes and lists belong to your network and are visible to your team.
+- **VPN Pass stores no addresses.** A pass is the Minecraft account, the Discord account's id and name, and its dates. Your staff can see which Discord account holds a pass. An ended pass is deleted after 90 days, unless the player is banned or staff revoked it.
+- **Retention is your policy.** Each network chooses how long detailed history is kept in **Policy**. New networks start at 180 days.
+- **On your server,** the plugin keeps recently seen players as salted hashes only (`antibot-known.txt`, and `verified-players.txt` when verification is on). No names or plain addresses.
+
+This is a summary. The full [Privacy Policy](https://pandascript.dev/pandaguard/privacy-policy), [Terms of Service](https://pandascript.dev/pandaguard/terms-of-service) and [Acceptable Use Policy](https://pandascript.dev/pandaguard/acceptable-use) are on pandascript.dev.
+
+## Data sources
+
+The PandaGuard IP database is built by PandaGuard from public feeds and PandaGuard's own cross-network reputation, and refreshed regularly.
+
+### Attribution
+
+IP geolocation by [DB-IP](https://db-ip.com) (db-ip.com). Country data is the DB-IP Lite database, licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+ASN data from [iptoasn.com](https://iptoasn.com).
+
+<Callout type="warn">
+
+If you show country or ASN data from PandaGuard to your players or in a public tool, keep the DB-IP attribution visible next to it.
+
+</Callout>

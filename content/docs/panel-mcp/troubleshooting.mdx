@@ -1,0 +1,57 @@
+---
+title: Troubleshooting
+description: Fixes for connection errors, missing tools, rate limits and timeouts.
+---
+
+## "This app could not be connected"
+
+The consent page shows one of these messages.
+
+| Message | What to do |
+|---|---|
+| This app is not registered with the panel, or it asked to be sent back to an address it did not register. | Start the connection again from the app. |
+| This request has expired. | Start the connection again from the app. A pending request lasts 10 minutes. |
+
+## "Two-factor authentication must be enabled on the panel account"
+
+The panel requires 2FA for your account, and MCP follows the same rule. Turn on 2FA in your account settings, then connect again.
+
+## The client can't find the server
+
+- Check that the URL is your panel address plus `/mcp`, for example `https://panel.example.com/mcp`.
+- Behind nginx, make sure requests to `/.well-known/` reach PHP.
+
+## A tool is missing
+
+| Cause | What to do |
+|---|---|
+| The tool needs a scope you didn't give. | Remove the app under **Account**, then **Connected Apps**, and connect again with the scope ticked. |
+| The connection was approved before version 1.1, so it has no Manage scope. | Remove the app and connect again, then tick **Manage backups, ports and databases**. |
+| The tool is admin only. | Only root administrators see `get_ops_guide`, `query_database` and `update_server_config`. |
+| `query_database` is missing. | Set `PANEL_MCP_SQL_USERNAME`, `PANEL_MCP_SQL_PASSWORD` and `PANEL_MCP_SQL_DATABASES`, then run `php artisan config:clear`. See [Read-only SQL](/panel-mcp/configuration/#read-only-sql). |
+| Your panel build is older than an action the tool needs. | Update the panel. That tool is not listed until then. |
+
+## "The operations guide has not been uploaded to the panel yet."
+
+Install a guide with `php artisan panel-mcp:guide /path/to/guide.md`. See [The operations guide](/panel-mcp/configuration/#the-operations-guide).
+
+## Backup locks and database passwords are refused
+
+- Locking a backup needs the Manage scope and the `backup.delete` permission on the server. Without them, the assistant is told to try again without the lock.
+- Database passwords are only shown to connections with the Manage scope, for accounts that have the `database.view_password` permission on the server.
+
+## "Too many requests. Slow down."
+
+Each connection is limited to 120 requests a minute by default. Raise it with `PANEL_MCP_REQUESTS_PER_MINUTE`. See [Configuration](/panel-mcp/configuration/).
+
+## Long waits time out
+
+`wait_for_console` waits up to 90 seconds. If your panel is behind Cloudflare or another proxy, keep its request timeout at 100 seconds or more.
+
+## An upload is refused
+
+`upload_file` accepts files up to 4 MB. For bigger files, the assistant should use `create_upload_link`.
+
+## Getting help
+
+Report bugs on [GitHub issues](https://github.com/jackh54/pterodactyl-panel-mcp/issues). To report a security problem, read [SECURITY.md](https://github.com/jackh54/pterodactyl-panel-mcp/blob/main/SECURITY.md) and report it privately.

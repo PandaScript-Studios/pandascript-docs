@@ -1,0 +1,56 @@
+---
+title: RTPQueue Pro
+description: A random teleport queue. Players queue up and are teleported together to a safe spot.
+---
+
+RTPQueue Pro puts players in a queue for a random teleport. When enough players are waiting, it picks a random safe spot in your world and teleports them there together, a few blocks apart. You choose the group size, the area, the countdown and every message.
+
+RTPQueue Pro is a paid plugin: [builtbybit.com/resources/rtpqueue-pro.60789](https://builtbybit.com/resources/rtpqueue-pro.60789/)
+
+## Requirements
+
+| What | Version |
+|---|---|
+| Server | Spigot or a fork such as Paper (the plugin is built against the Spigot API 1.21.1) |
+| Minecraft | 1.21 or newer (`api-version: 1.21`) |
+| Java | 17 or newer to build. Run the Java version your Minecraft version needs. |
+
+RTPQueue Pro does not list Folia support, so use Spigot or Paper.
+
+### Optional plugins
+
+| Plugin | What it adds |
+|---|---|
+| [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) | `%rtpqueue_...%` placeholders, and placeholders inside the `lookingForPlayer` message. See [Placeholders](/rtpqueuepro/placeholders/). |
+
+## Features
+
+- **Group teleports.** Players queue and are teleported together. The group size is set in `groupSize`, with a minimum of 2.
+- **Safe locations.** The plugin only picks a spot whose top block is in your `safeBlocks` list.
+- **World border or custom area.** Use the world border, or set your own X and Z limits.
+- **Spread patterns.** Place the group in a square, a circle or at random around the first player.
+- **Countdown.** Set how long the group waits before the teleport. Set it to `0` for an instant teleport.
+- **Queue timeout.** Remove players who wait too long.
+- **Queue menu.** A one-button menu to join or leave, with your own items, names and lore. You can turn it off.
+- **Action bar or chat messages.** Every player message is in `config.yml`.
+- **PlaceholderAPI placeholders** for scoreboards and holograms.
+
+## How a teleport works
+
+1. A player runs `/rtpqueue` and joins the queue.
+2. When the queue has `groupSize` players, the countdown starts for that group.
+3. When the countdown ends, the plugin looks for a safe spot in the target world. It tries up to `maxTeleportAttempts` times.
+4. The players are teleported and get a success message.
+
+If no safe spot is found, the players get the `errorUnsafeLocation` message and are not queued any more. They need to join again.
+
+## Update check and metrics
+
+On start and on reload, RTPQueue Pro checks for a new version. If one exists, it writes a warning to the console and tells operators in chat when they join. The plugin also sends anonymous usage numbers to [bStats](https://bstats.org/).
+
+## Where to start
+
+1. [Installation](/rtpqueuepro/installation/): install the plugin and make your first teleport.
+2. [Configuration](/rtpqueuepro/configuration/): every setting in `config.yml`.
+3. [Commands and permissions](/rtpqueuepro/commands-and-permissions/): the full reference.
+4. [Placeholders](/rtpqueuepro/placeholders/): PlaceholderAPI placeholders.

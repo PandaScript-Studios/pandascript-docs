@@ -1,0 +1,149 @@
+---
+title: Dashboard
+description: Decisions and reasons, IP types and flags, and the messages players see.
+---
+
+Detection is set in the dashboard at [guard.pandascript.dev](https://guard.pandascript.dev). Changes apply to the next connection without restarting anything. This page covers what a check returns, and the **Policy** and **Messages** settings that shape it.
+
+## Decisions and reasons
+
+Every check ends in a `decision` and one `reason`. The decision is one of:
+
+- `allow`: let the player in.
+- `deny`: disconnect them with the message.
+- `verify`: disconnect them with a link to confirm with Discord (Account Shield).
+
+When several deny reasons apply, the first one found wins: lists and bans, then country, then IP type, then alts, bots and risk. The defaults below are what a new network starts with. Every one can be changed in **Policy**.
+
+### Deny and verify reasons
+
+| Reason | Decision | Triggered by | Default policy |
+|---|---|---|---|
+| `denylist` | deny | The player, name, IP, CIDR, ASN or country is on the network's deny list. | Always denies |
+| `banned` | deny | The player has an active ban (set in the dashboard or reported by your ban plugin). | Always denies |
+| `ip_banned` | deny | The address is banned. | Always denies |
+| `ban_evasion` | deny | The player shares a non-shared address with a banned account within the window. | Deny, 60-day window |
+| `linked_banned` | deny | The player is banned on a network this one is linked with. Enterprise. | Denies while linked bans are accepted |
+| `linked_ip_banned` | deny | The address is banned on a network this one is linked with. Enterprise. | Denies while linked IP bans are accepted |
+| `country` | deny | The country is blocked, or is outside the allowed list. | Off |
+| `asn` | deny | The network provider is on the deny list or in the policy's blocked AS numbers. | Only via the deny list or policy |
+| `tor` | deny | Tor exit node. | Blocked |
+| `vpn` | deny | Commercial VPN exit. | Blocked |
+| `proxy` | deny | Open or public proxy. | Blocked |
+| `residential_proxy` | deny | The residential proxy score reaches the policy threshold. | Blocked at score 70 |
+| `hosting` | deny | Datacenter, cloud or hosting address. | Blocked |
+| `relay` | deny | Privacy relay such as iCloud Private Relay. | Allowed |
+| `abuse` | deny | The address is on abuse blocklists. | Allowed |
+| `alt_limit` | deny | More accounts than the limit on one household address. | Flag only, limit 4 in 30 days |
+| `bot` | deny | Bot score reaches the threshold (name patterns, join bursts, subnet floods). | Deny at score 70 |
+| `risk` | deny | Overall risk score reaches the network's risk threshold. | Off |
+| `automated` | deny | The player was suspected of being an AFK or console client and the policy action is kick. | Flag only |
+| `shield_locked` | deny | The player locked their account to certain addresses (or their provider and country) and this login is outside the lock. There is no Discord prompt: only the player, from the Shield page, can change the lock. | Locks allowed |
+| `shield_verify` | verify | Account Shield is on for the player and this location is not trusted yet. | Shield on |
+| `shield_enroll` | verify | Staff required Account Shield for the player and they have not linked Discord yet. | n/a |
+
+### Allow reasons
+
+| Reason | Triggered by | Default policy |
+|---|---|---|
+| `clean` | Nothing to act on. | n/a |
+| `allowlist` | On the allow list. Skips every other check. | n/a |
+| `pass` | Would have been blocked as VPN, proxy, hosting or relay, but the player holds a VPN Pass that covers it. | VPN Pass off |
+| `trusted_booster` | Would have been blocked as hosting, VPN or proxy, but is a trusted game booster. | Boosters allowed |
+| `trusted_asn` | Would have been blocked as hosting, VPN, proxy or abuse, but the network provider is in the policy's allowed AS numbers. | None listed |
+| `mobile` | Would have been blocked as hosting, proxy or abuse, but is a mobile carrier address. | Mobile allowed |
+| `degraded` | A check step (IP data or the database) didn't answer in time, so the login was let in rather than kept waiting. Lists, and bans when the database answered, still apply. | n/a |
+| `quota_exceeded` | The network is over its daily unique-player limit, or its plan has ended. Bans and deny lists still apply. Intelligence checks stop. | n/a |
+| `suspended` | The network is suspended. Connections are allowed without checks. | n/a |
+
+### Monitor mode
+
+In `monitor` mode, a check that would deny returns `decision: "allow"` with `wouldDeny: true`, and `reason` keeps the reason it would have denied with. Always look at `wouldDeny` and not only `reason`. Account Shield still runs in monitor mode, because the player asked for it.
+
+### Exemptions
+
+- Trusted game boosters pass hosting, VPN and proxy blocks when `allow.boosters` is on, except those listed in `allow.boostersOff`. Tor is still blocked.
+- AS numbers in `asns.allow` pass the same blocks (not Tor). AS numbers in `asns.block` are denied.
+- Mobile carrier addresses pass hosting, proxy and abuse blocks when `allow.mobile` is on.
+- An allow-list hit skips every other check.
+
+## IP types and flags
+
+Each address gets a set of flags and one summary `type`. Both come back in `ip.flags` and `ip.type` on every check.
+
+### Flags
+
+| Flag | Meaning |
+|---|---|
+| `HOSTING` | Datacenter, cloud or hosting provider address. |
+| `VPN` | Known commercial VPN provider exit. |
+| `PROXY` | Open or public proxy, seen on proxy lists. |
+| `TOR` | Tor exit node. |
+| `RELAY` | Privacy relay such as iCloud Private Relay. Usually fine to allow. |
+| `MOBILE` | Dedicated mobile carrier network (CGNAT, shared by many people). |
+| `BOOSTER` | Trusted game booster exit (ExitLag, NoPing and similar). |
+| `RESIDENTIAL_PROXY` | Residential proxy exit. Comes from reputation and behaviour, not from the IP database. |
+| `ABUSE` | On abuse blocklists (spam, scanning, attacks). |
+| `BOGON` | Private, reserved or unrouted address. Usually means your proxy is not passing the real player IP. |
+| `ISP` | Consumer ISP (fixed line). |
+| `EDUCATION` | University or school network. |
+| `CDN` | CDN or anycast edge. |
+| `MOBILE_MIXED` | Carrier that runs fixed and mobile on one ASN, so sharing is treated leniently. |
+
+### Types
+
+The type is a one-word summary used in tables and policy. When several flags apply, the first match in this order wins: `bogon`, `tor`, `booster`, `vpn`, `relay`, `proxy`, `hosting`, `mobile`, `education`, `residential`.
+
+| Type | Meaning |
+|---|---|
+| `residential` | Ordinary home or ISP connection. |
+| `mobile` | Mobile carrier network. |
+| `hosting` | Datacenter, cloud or hosting address. |
+| `vpn` | Commercial VPN exit. |
+| `proxy` | Open or residential proxy. |
+| `tor` | Tor exit node. |
+| `relay` | Privacy relay. |
+| `booster` | Trusted game booster. |
+| `education` | University or school network. |
+| `bogon` | Private or reserved address. |
+| `unknown` | No data for this address. |
+
+## Messages
+
+Kick and prompt messages are written in [MiniMessage](https://docs.advntr.dev/minimessage/format.html) and edited per reason under **Messages**. The rendered text comes back as `message` in the check response. The plugin shows it when it disconnects the player.
+
+The default for `vpn`:
+
+```text
+<red><bold>{network}</bold></red><newline><newline><white>VPNs are not allowed on this server.</white><newline><gray>Please turn off your VPN and reconnect.</gray>
+```
+
+Besides one message per deny reason:
+
+- `shield_verify` and `shield_enroll` are the two Account Shield prompts. `shield_locked`, for a refused login outside a player's address lock, is a deny message.
+- `pass_offer` is the text `{pass}` stands for. See [Account Shield and VPN Pass](/pandaguard/account-shield-and-vpn-pass/#wording). A message written before VPN Pass existed has no `{pass}`. The offer is then added at its end.
+
+### Placeholders
+
+| Placeholder | Replaced with |
+|---|---|
+| `{network}` | Network display name. |
+| `{player}` | Player username. |
+| `{ip}` | The connecting address. |
+| `{country}` | Two-letter country code, or `unknown`. |
+| `{asn}` | AS number, for example `AS64496`, or `unknown`. |
+| `{org}` | Network provider name, or `unknown`. |
+| `{reason}` | The ban reason for `banned` and `ip_banned` (for `linked_banned` and `linked_ip_banned`, the linked network's reason when it shares them). Otherwise the reason name with spaces. |
+| `{appeal}` | Appeal link, else the Discord link, else "our Discord". With Appeals on (**Policy**) and an appealable reason, the built-in appeal page instead. |
+| `{appeal_url}` | The built-in appeal page link without `https://`, or empty when Appeals are off or the reason can't be appealed. |
+| `{discord}` | Discord invite from **Branding**. |
+| `{url}` | Account Shield link (Shield messages only). |
+| `{code}` | Account Shield code (Shield messages only). |
+| `{duration}` | Time left on the ban, like "3 days, 4 hours", or "permanent" (`banned` only). |
+| `{expires}` | When the ban ends, in UTC, or "never" (`banned` only). |
+| `{staff}` | Who issued the ban (`banned` and `ip_banned`). |
+| `{source}` | The linked network the ban is on (`linked_banned` and `linked_ip_banned`). |
+| `{pass}` | The VPN Pass offer: your `pass_offer` message when the player can get a pass, nothing otherwise (`vpn`, `proxy`, `hosting` and `relay`). |
+| `{pass_url}` | The player's VPN Pass link without `https://`, or empty when none is on offer. |
+
+Values are escaped, so a username cannot inject MiniMessage tags. A placeholder with no value is left as written. Messages are capped at 1,000 characters.

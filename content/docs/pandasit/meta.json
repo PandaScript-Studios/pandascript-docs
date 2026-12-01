@@ -1,0 +1,10 @@
+{
+  "title": "PandaSit",
+  "description": "Sit on stairs",
+  "root": true,
+  "pages": [
+    "index",
+    "configuration",
+    "commands-and-permissions"
+  ]
+}

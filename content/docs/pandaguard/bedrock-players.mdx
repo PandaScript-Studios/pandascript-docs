@@ -1,0 +1,41 @@
+---
+title: Bedrock players
+description: How PandaGuard handles Geyser and Floodgate players, and what changes for them.
+---
+
+Bedrock players join a Java network through **Geyser**, and **Floodgate** lets them in without a Java account. PandaGuard checks them like anyone else, with the Java-only parts left out. Floodgate is an optional dependency of the plugin: nothing needs setting up if you don't use it.
+
+## How a Bedrock player is recognised
+
+- Floodgate gives an unlinked player the UUID `00000000-0000-0000-xxxx-xxxxxxxxxxxx`, which holds their XUID (Xbox account id), and a name prefix (`.` by default). The plugin sends that UUID, so these players are known as Bedrock with nothing to set up.
+- A player who **linked** a Java account joins with that account's UUID and name. The plugin asks Floodgate and sends `edition: "bedrock"`, the `xuid` and the `device`. An older plugin can't tell, so they count as Java until the plugin is updated.
+
+The dashboard marks them **Bedrock** in Connections and Players (you can filter by edition on both), and the player page shows the device and XUID.
+
+## What changes for them
+
+| Check | For Bedrock players |
+|---|---|
+| Username heuristics | Skipped. Gamertags have spaces, digits and Xbox's suggested names, which look like bot names to the Java rules. |
+| Raw IP hostname (`raw_ip_host`) | Skipped. Geyser connects with its own configured address, not the one the player typed. |
+| AFK and console client scoring | Skipped for players Floodgate marks as Bedrock. Geyser stands in for the client, so the brand, view distance and skin layers are Geyser's. A client that only calls itself Geyser is scored like any other. |
+| Ban evasion | Also by Xbox account. A player whose XUID belongs to a banned account (their Floodgate account, or the Java account they linked) is caught as `ban_evasion` from any address, under your ban-evasion policy. |
+| Alts on a private address | Not linked, also through private addresses they were seen on before. |
+| Anti-bot limits and verification | Bedrock players are never limited or verified. |
+| Address checks, bans, lists, Shield, VPN Pass | The same as for Java players. Mobile carrier addresses are shared, so phones on mobile data are never linked as alts. |
+
+## Real addresses
+
+With Geyser and Floodgate installed on the proxy (Velocity or BungeeCord), the proxy sees each Bedrock player's real address and nothing needs setting up.
+
+When Geyser runs on its own server in front of the proxy, either Floodgate must also run on the proxy, or Geyser's `use-proxy-protocol` must be on together with PROXY protocol on the proxy. Otherwise every Bedrock player arrives from Geyser's address:
+
+- A private address shows a `private_address` signal.
+- A public address is a hosting address that your hosting block refuses.
+- Checks show a `geyser_address` signal once several accounts share it.
+
+Geyser without IP forwarding puts every Bedrock player on one private address. Checks show `private_address` with what to fix.
+
+## Messages
+
+Bedrock can't open links from a kick screen or chat. Account Shield's `{url}` is sent without `https://` to Bedrock players so it is easy to type, like `{pass_url}` always is. The `/shield` command prints the link as plain text for them.

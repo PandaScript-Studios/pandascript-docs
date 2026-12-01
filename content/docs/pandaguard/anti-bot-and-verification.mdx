@@ -1,0 +1,102 @@
+---
+title: Anti-bot and verification
+description: The plugin's join-flood guard, and optional login verification for new players.
+---
+
+PandaGuard has two protections that run on your own servers, before PandaGuard's service is asked: anti-bot, and login verification. PandaGuard's own checks, including bot scoring, still apply to everyone these let through.
+
+## Anti-bot
+
+The plugin turns join floods and obvious bots away on the proxy itself. A flood costs no API calls and is stopped even while PandaGuard is unreachable. The settings are in the `anti-bot` section of `config.yml`. See [Plugin configuration](/pandaguard/plugin-configuration/#anti-bot) for every key.
+
+It has three parts:
+
+- **Attack mode.** When more than `joins-per-second` players who haven't joined recently arrive per second, only players who joined recently get in. The rest are asked to try again in a few seconds. It ends by itself after `quiet-seconds`. The console says when it starts and ends, not on every login.
+- **Limits** per address and per /24 (IPv6 /48). Private addresses and Bedrock players are never limited.
+- **Checks** for usernames no client could send, protocol numbers no Minecraft release has, and logins with no server address once your network's domain is known.
+
+Players who got in recently are never turned away by anti-bot, during a flood or when a restart sends everyone back at once. They are remembered as salted hashes in `antibot-known.txt` in the plugin's data folder, for `remember-days`. For `warm-up-seconds` after a start there is no attack mode or limit at all.
+
+The mode is `on`, `log` or `off`. With `log`, anti-bot only says what it would do. In `shadow` mode (`mode: shadow` in `config.yml`) it only logs too.
+
+<Callout type="warn">
+
+A `config.yml` written before anti-bot existed has no `anti-bot` section, and there it is off until you add one. A fresh config has it on.
+
+</Callout>
+
+## Login verification
+
+<Callout type="warn">
+
+Login verification is experimental. It is off by default.
+
+</Callout>
+
+Verification checks that a new player is a real Minecraft client before they reach your servers. The proxy sends them to a small verification server first. There they are dropped onto a platform, and their client has to fall and land the way the real game does. That takes about a second. A bot that doesn't simulate the game fails, and then gets a CAPTCHA (digits on a map, typed in chat) or is disconnected, as you choose.
+
+Players who pass are remembered for `remember-days` as salted hashes in `verified-players.txt` and go straight in next time. Bedrock players (Geyser or Floodgate) are never verified.
+
+### Requirements
+
+- A **Velocity** proxy. BungeeCord has no verification.
+- One **Paper or Spigot 1.13+** backend, **not Folia**, that also runs PandaGuard. An empty world is best: nobody there can see each other, chat or run commands.
+
+### Set it up
+
+<Steps>
+<Step>
+
+### Configure the backend
+
+On the backend, set this in its `config.yml`:
+
+```yaml title="config.yml (backend)"
+verification:
+  serve: true
+```
+
+The console says `This is the verification server: players the proxy sends here are checked and sent on.`
+
+</Step>
+<Step>
+
+### Configure the proxy
+
+On the Velocity proxy, in PandaGuard's `config.yml`:
+
+```yaml title="config.yml (proxy)"
+verification:
+  mode: attack
+  server: "verify"
+```
+
+`server` is the backend's name in `velocity.toml`. `mode` is `attack` to verify only during a join flood, or `always` to verify every player who hasn't passed yet.
+
+</Step>
+<Step>
+
+### Reload and check
+
+Run `/pandaguard reload` on both, then `/pandaguard verification` on the proxy.
+
+</Step>
+</Steps>
+
+### Modes
+
+| `verification.mode` | What happens |
+|---|---|
+| `off` | No verification. |
+| `attack` | Only during a join flood. Players who anti-bot would turn away with "try again in a few seconds" are verified and let in instead. They still have to pass PandaGuard's own check. |
+| `always` | Every player who hasn't passed yet. |
+
+`verification.captcha` decides what happens to a player who fails the fall check: `off` disconnects them, `fallback` gives only them a CAPTCHA, and `always` gives everyone one.
+
+`/pandaguard verification` shows how many players were verified, failed and are in progress since start, and how many are remembered.
+
+<Callout type="idea">
+
+If `verification.mode` is set but `verification.server` is empty, verification is off and the console warns you.
+
+</Callout>

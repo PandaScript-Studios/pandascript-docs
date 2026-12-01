@@ -1,0 +1,62 @@
+---
+title: Installation
+description: Install VelocityShield on a Velocity proxy and claim your PandaGuard network.
+---
+
+## 1. Install the jar
+
+1. Download `VelocityShield.jar` from [Modrinth](https://modrinth.com/plugin/velocityshield) or [BuiltByBit](https://builtbybit.com/resources/velocityshield.66897/).
+2. Put it in your Velocity proxy's `plugins/` folder. It goes on the proxy, not on your backend servers.
+3. Optional: install [LiteBans](https://www.spigotmc.org/resources/litebans.3715/) on the proxy if you want bans sent to PandaGuard.
+4. Start the proxy.
+
+On first start VelocityShield creates `plugins/velocityshield/` with:
+
+| File | What it holds |
+|---|---|
+| `config.yml` | All settings. See [Configuration](/velocityshield/configuration/). |
+| `whitelist.txt` | Addresses that are never checked, one per line. |
+| `log.txt` | One line for every player VelocityShield kicked. |
+| `pandaguard.key` | The key of the PandaGuard network made for this server. Keep it private. |
+
+## 2. Wait for your network
+
+With PandaGuard on (the default) and no key in `config.yml`, VelocityShield creates a free PandaGuard network in the background. The console shows:
+
+```
+PandaGuard: no key yet, creating your free network. Logins are allowed until it is ready.
+PandaGuard: your free network is ready.
+```
+
+Until the network is ready, VelocityShield's [built-in checks](/velocityshield/built-in-checks/) decide who gets in, so the proxy is never left unprotected. If creating the network fails, VelocityShield tries again: after 1 minute, then doubling up to every 30 minutes.
+
+## 3. Claim it (optional)
+
+Once the network is ready, the console prints a claim link:
+
+```
+This server is protected by PandaGuard on the free plan. Claim your network to see joins, ban players and change what's blocked: https://guard.pandascript.dev/... (the link works for 1 hour; run /vshield claim for a new one)
+```
+
+Open the link and sign in to make the network yours. A link works for one hour, so a log you share later can't be used to take your network. Run `/vshield claim` at any time for a fresh link.
+
+You don't have to claim it. An unclaimed network still blocks VPNs, proxies and Tor with PandaGuard's default rules. See [PandaGuard](/velocityshield/pandaguard/) for what claiming adds.
+
+## 4. Check it's working
+
+Run `/vshield stats` from the console or in game. The `PandaGuard` line shows the mode, where the key came from, and whether the network has been claimed:
+
+```
+PandaGuard: enforce mode, key: pandaguard.key, network: not claimed
+```
+
+## Updating
+
+Replace the jar and restart the proxy. Your `config.yml` is kept. VelocityShield checks for updates on start and prints a download link in the console when a newer version is out.
+
+Servers updating from a version before 1.4.0 get PandaGuard switched on, because their `config.yml` has no `pandaguard` section and the default is on. To keep using only the built-in checks, add this to `config.yml`:
+
+```yaml
+pandaguard:
+  enabled: false
+```

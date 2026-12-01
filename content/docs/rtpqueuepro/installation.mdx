@@ -1,0 +1,69 @@
+---
+title: Installation
+description: Install RTPQueue Pro, give players access and test your first queue.
+---
+
+## 1. Install the jar
+
+<Steps>
+<Step>
+
+Download RTPQueue Pro from [BuiltByBit](https://builtbybit.com/resources/rtpqueue-pro.60789/).
+
+</Step>
+<Step>
+
+Put the jar in your server's `plugins/` folder.
+
+</Step>
+<Step>
+
+Optional: install [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) if you want placeholders.
+
+</Step>
+<Step>
+
+Start the server.
+
+</Step>
+</Steps>
+
+On first start RTPQueue Pro creates `plugins/RTPQueuePro/config.yml`. The console shows `RTPQueuePro enabled successfully!`. If PlaceholderAPI is installed, it also shows `PlaceholderAPI expansion registered!`.
+
+## 2. Set the target world
+
+By default players are teleported in a world called `world`. If your world has another name, change it in `config.yml`:
+
+```yaml title="config.yml"
+targetWorldName: world
+```
+
+The name must match a loaded world exactly. If it does not, the plugin writes `Target world not found` to the console and the group is not teleported. See [Configuration](/rtpqueuepro/configuration/).
+
+## 3. Give players access
+
+Players need the `rtpqueue.queue` permission to use the queue. The plugin does not give it to players by default, so only operators have it until you grant it with your permissions plugin.
+
+```
+/lp group default permission set rtpqueue.queue true
+```
+
+The example uses LuckPerms. Use the same permission in any other permissions plugin.
+
+## 4. Test it
+
+1. Run `/rtpqueue` as a player. A menu opens. Click the emerald to join.
+2. Do the same with a second player. With the default settings (`groupSize: 2`) the countdown starts.
+3. After 5 seconds both players are teleported a few blocks apart.
+
+If the queue menu is off (`gui.enabled: false`), `/rtpqueue` joins and leaves the queue directly.
+
+<Callout type="warn">
+
+After you update the plugin, check the `config-version` line at the bottom of `config.yml`. If it does not match the version the plugin expects, the console prints a warning. Stop the server, back up `config.yml`, delete it, start the server to get a fresh file, then redo your settings.
+
+</Callout>
+
+## Reload
+
+Run `/rtpqreload` to apply `config.yml` changes without a restart. See [Commands and permissions](/rtpqueuepro/commands-and-permissions/).

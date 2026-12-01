@@ -1,0 +1,47 @@
+---
+title: Troubleshooting
+description: Fixes for the address error, cancelled prompts, lost devices and rate limits.
+---
+
+## "Passkeys only work on the official panel address."
+
+The browser refused because the page isn't on the exact host in `APP_URL` over HTTPS. Fix `APP_URL`, or open the panel at that address.
+
+Moving the panel to a new domain means users add their passkeys again.
+
+## "The passkey request was cancelled or timed out."
+
+The user closed the device prompt, or it took too long. Try again.
+
+## "This kind of passkey is not supported. Please try another device."
+
+The device or authenticator can't make the kind of passkey the panel asks for. Try another device or a password manager.
+
+## "The password provided was not valid."
+
+Adding or removing a passkey needs the account password. Check it and try again.
+
+## "Too many attempts. Please wait a minute and try again."
+
+Adding or removing a passkey allows 5 password tries a minute. Wait a minute.
+
+## A user lost their only passkey device
+
+They sign in with their password (and TOTP if they use it) and add a new one. An admin can also run `php artisan panel-passkeys:clear <user>`. See [Configuration](/panel-passkeys/configuration/#command).
+
+## The passkey button doesn't appear
+
+- Check that the extension is enabled, then reload the panel in the browser.
+- Check that the panel is on HTTPS at the address in `APP_URL`.
+
+## Activity log shows the wrong addresses
+
+Set `TRUSTED_PROXIES` so the activity log and the login lockout see real client addresses behind a proxy.
+
+## Passkey sign-in fails repeatedly
+
+Every failure gives the same answer and counts towards the panel's own login lockout, shared with password sign-in. Wait for the lockout to end, or sign in with a password.
+
+## Getting help
+
+Report bugs on [GitHub issues](https://github.com/jackh54/pterodactyl-panel-passkeys/issues). To report a security problem, read [SECURITY.md](https://github.com/jackh54/pterodactyl-panel-passkeys/blob/main/SECURITY.md) and report it privately.

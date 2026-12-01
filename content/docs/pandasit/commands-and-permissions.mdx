@@ -1,0 +1,30 @@
+---
+title: Commands and permissions
+description: PandaSit has no commands and one optional permission.
+---
+
+## Commands
+
+PandaSit has no commands. Players sit by right-clicking a stair block.
+
+## How players sit and stand
+
+| Action | Result |
+|---|---|
+| Right-click an allowed stair | You sit on it. |
+| Sneak | You stand up. |
+| Move to a different block | You stand up. |
+| The stair is broken | The player on it stands up. |
+| Leave the server | You stand up. |
+
+Right-clicking a stair does nothing if you are already sitting, or if another player is sitting on that stair.
+
+## Permission
+
+| Permission | Default | What it does |
+|---|---|---|
+| `pandasit.use` | Not set by the plugin | Lets a player sit. Only checked when `require-permission` is `true`. |
+
+When `require-permission` is `false` (the default), every player can sit and the permission is not checked.
+
+When it is `true`, grant the permission with your permissions plugin. PandaSit does not give it to anyone by default, so only operators have it until you grant it. You can change the permission name with `sit-permission`. See [Configuration](/pandasit/configuration/).

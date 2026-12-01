@@ -1,0 +1,45 @@
+---
+title: Panel Passkeys
+description: A free extension that adds passkey sign-in to your Pterodactyl v2 panel.
+---
+
+Panel Passkeys adds [passkey](https://passkeys.dev) sign-in to your Pterodactyl panel. Your users sign in with Face ID, Touch ID, Windows Hello, their phone, a security key or their password manager. There is no password to type and nothing to phish, and a passkey counts as two-step verification on its own.
+
+Panel Passkeys is free and open source under the MIT licence.
+
+- Source code and downloads: [github.com/jackh54/pterodactyl-panel-passkeys](https://github.com/jackh54/pterodactyl-panel-passkeys)
+- Releases: [latest release](https://github.com/jackh54/pterodactyl-panel-passkeys/releases/latest)
+
+## Requirements
+
+| What | Version |
+|---|---|
+| Panel | Pterodactyl Panel v2 (the `2.0-develop` branch and its extension SDK) |
+| PHP | 8.3 or newer |
+| Address | HTTPS at the exact address in `APP_URL`. Browsers allow `http://localhost` for testing only. |
+
+Panel Passkeys does not run on Pterodactyl 1.x and is not a Blueprint extension.
+
+It runs inside the panel. It needs no extra service, port or container.
+
+## Features
+
+- **One tap to sign in.** A *Sign in with a passkey* button sits under the normal login form. No username is needed.
+- **Counts as two-step.** A passkey sign-in always checks the user (fingerprint, face or PIN), so it skips the TOTP step. Password sign-in keeps working as before.
+- **Works with what people already have.** iCloud Keychain, Google Password Manager, Windows Hello, 1Password, Bitwarden, Dashlane, YubiKeys and other FIDO2 keys. Synced passkeys are labelled as such.
+- **Phishing resistant.** The browser only offers a passkey to your panel's real address.
+- **Private.** The panel stores only public keys. No device make or model is collected.
+- **Built for v2.** Light and dark themes, the panel's activity log, its login lockout and its admin settings form.
+- **Email and activity log.** The account owner gets an email when a passkey is added or removed. Sign-ins, additions and removals are logged.
+
+## How it works
+
+1. **Adding a passkey:** the user confirms their password, names the passkey and follows their device's prompt. The panel stores the public key.
+2. **Signing in:** the browser asks the panel for a one-time challenge. The device checks the user and signs it. The panel checks the address, the challenge, the signature and the device's counter, then signs the user in through the panel's normal login path.
+
+## Where to start
+
+1. [Installation](/panel-passkeys/installation/): add the extension to your panel.
+2. [Configuration](/panel-passkeys/configuration/): admin settings, the clear command and the table prefix.
+3. [For your users](/panel-passkeys/for-your-users/): how users add, use and remove passkeys.
+4. [Troubleshooting](/panel-passkeys/troubleshooting/): when something doesn't work.

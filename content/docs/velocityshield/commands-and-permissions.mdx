@@ -1,0 +1,34 @@
+---
+title: Commands and permissions
+description: VelocityShield's commands and permissions.
+---
+
+## Commands
+
+The main command is `/velocityshield`, with the aliases `/vshield` and `/vs`. Every subcommand needs `velocityshield.admin`. They all work from the proxy console.
+
+| Command | What it does |
+|---|---|
+| `/vshield help` | Lists the commands. |
+| `/vshield reload` | Reloads `config.yml` and the whitelist, and creates a PandaGuard network if one is now needed. |
+| `/vshield stats` | Shows the version, uptime, how many players were kicked since start, whether the cache is on, and the PandaGuard mode, key source and claim state. |
+| `/vshield lookup <ip>` | Checks an address with the built-in providers and shows what each one said. |
+| `/vshield cache clear` | Clears the cache of provider results. |
+| `/vshield whitelist add <ip>` | Adds an address to `whitelist.txt`. |
+| `/vshield whitelist remove <ip>` | Removes an address from the whitelist. |
+| `/vshield whitelist list` | Lists whitelisted addresses. |
+| `/vshield claim` | Prints a new link to claim your PandaGuard network. A link works for one hour. |
+
+### Legacy command
+
+`/vshieldwhitelist <add|remove> <ip>` (alias `/vshieldwl`) still works for older setups. It needs `velocityshield.whitelist`.
+
+## Permissions
+
+| Permission | What it allows |
+|---|---|
+| `velocityshield.admin` | Every `/vshield` command. |
+| `velocityshield.whitelist` | The legacy `/vshieldwhitelist` command. |
+| `velocityshield.bypass` | Join without being checked. PandaGuard is still told about the login so it shows in your dashboard. |
+
+Velocity has no permission system of its own. Use a permissions plugin such as [LuckPerms](https://luckperms.net/) on the proxy to grant these.

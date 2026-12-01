@@ -1,0 +1,44 @@
+---
+title: Commands and permissions
+description: Every PandaGuard plugin command and permission, with defaults.
+---
+
+`[square brackets]` are optional.
+
+## Commands
+
+| Command | Aliases | Permission | What it does |
+|---|---|---|---|
+| `/pandaguard` or `/pandaguard status` | `/pg` | `pandaguard.admin` | Version, connection, mode, anti-bot, verification (when set up), check speed, cache, circuit breaker, queued events, LiteBans sync and the update state. |
+| `/pandaguard reload` | `/pg` | `pandaguard.admin` | Re-reads `config.yml`. Never needs a restart. |
+| `/pandaguard update` | `/pg` | `pandaguard.admin` | Checks for a new plugin version now. |
+| `/pandaguard verification` | `/pg` | `pandaguard.admin` | Login verification: how many players were verified, failed and are in progress. |
+| `/shield` | | `pandaguard.shield` on Paper | Starts Account Shield for you: a link to confirm with Discord. |
+| `/shield status` | | `pandaguard.shield` on Paper | Shows whether Account Shield is `off`, `pending` or `active` for you. |
+
+`/shield` is limited to once every 10 seconds per player, and `/shield status` to once every 2 seconds.
+
+## Permissions
+
+| Permission | Default | What it allows |
+|---|---|---|
+| `pandaguard.admin` | Operators | Every `/pandaguard` subcommand. |
+| `pandaguard.shield` | Everyone | `/shield` and `/shield status` on Paper. Velocity and BungeeCord register `/shield` with no permission. |
+
+On Velocity and BungeeCord, `/pandaguard` also needs `pandaguard.admin`. Give it to your staff with your permission plugin.
+
+## What `/pandaguard status` shows
+
+| Line | Meaning |
+|---|---|
+| `Version` | The plugin version and the platform it runs on. |
+| `Connected` | Your network's name and how long the request took, or `no` with the reason (for example `server key not accepted`). |
+| `Mode` | `enforce` or `shadow`. |
+| Anti-bot | Whether the guard is on, logging or off, and whether attack mode is active. |
+| `Verification` | Only where verification was set up. |
+| `Check time` | The median and 95th percentile check time. |
+| `Cache` | The share of logins answered from memory. |
+| `Since start` | Logins checked, refused, and let in without an answer. |
+| `Circuit breaker` | `closed` means checks are running. `open` means logins are let in without a check for a short time after PandaGuard failed to answer. `testing` means one login is checking whether PandaGuard is back. |
+| `Waiting to send` | Events queued for PandaGuard. |
+| `LiteBans sync` | `not installed`, `on` or `off`. |

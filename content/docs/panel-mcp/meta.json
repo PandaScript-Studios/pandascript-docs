@@ -1,0 +1,15 @@
+{
+  "title": "Panel MCP",
+  "description": "AI assistants for Pterodactyl",
+  "root": true,
+  "icon": "panel-mcp",
+  "pages": [
+    "index",
+    "installation",
+    "connecting-clients",
+    "tools-and-scopes",
+    "configuration",
+    "for-developers",
+    "troubleshooting"
+  ]
+}

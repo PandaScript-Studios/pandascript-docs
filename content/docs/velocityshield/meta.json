@@ -1,0 +1,15 @@
+{
+  "title": "VelocityShield",
+  "description": "VPN blocking for Velocity",
+  "root": true,
+  "icon": "velocityshield",
+  "pages": [
+    "index",
+    "installation",
+    "pandaguard",
+    "built-in-checks",
+    "configuration",
+    "commands-and-permissions",
+    "troubleshooting"
+  ]
+}

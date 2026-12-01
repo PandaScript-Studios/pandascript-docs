@@ -1,0 +1,106 @@
+---
+title: Configuration
+description: Every Panel MCP environment variable and admin setting, the operations guide and read-only SQL.
+---
+
+Everything is optional. Environment variables go in the panel's `.env` file. After you change one, run:
+
+```bash
+php artisan config:clear
+```
+
+## Environment variables
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PANEL_MCP_OPS_GUIDE_PATH` | `storage/app/panel-mcp/ops-guide.md` | Markdown file served by `get_ops_guide`. |
+| `PANEL_MCP_SQL_HOST` | `127.0.0.1` | Database server for `query_database`. |
+| `PANEL_MCP_SQL_PORT` | `3306` | Database port for `query_database`. |
+| `PANEL_MCP_SQL_USERNAME` | empty | A SELECT-only database account. While empty, `query_database` does not exist. |
+| `PANEL_MCP_SQL_PASSWORD` | empty | Password for that account. |
+| `PANEL_MCP_SQL_DATABASES` | empty | Comma-separated databases the tool may query. |
+| `PANEL_MCP_BRAND_ICON` | the panel's favicon | A URL or path to the icon on the consent and Connected Apps pages. |
+| `PANEL_MCP_REQUESTS_PER_MINUTE` | `120` | Rate limit for each connection. Values below `10` count as `10`. |
+| `PANEL_MCP_TABLE_PREFIX` | `ext_panel_mcp_` | Prefix of the four OAuth tables. |
+
+<Callout type="warn">
+
+Only change `PANEL_MCP_TABLE_PREFIX` before you install, or to reuse tables from an earlier install.
+
+</Callout>
+
+## Admin settings
+
+### Extra instructions
+
+Go to **Admin**, then **Extensions**, then **Panel MCP**, then the **Assistant** tab.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Extra instructions for AI clients | empty | Plain text, up to 4000 characters. Added to the instructions every MCP client receives when it connects. Use it for house rules, or to say which servers are safe to restart. |
+
+## The operations guide
+
+You can give the assistant the same runbook your staff use. Write it as Markdown with numbered `##` sections:
+
+```markdown
+## 1. Ground rules
+## 4. Restarts
+## 7. Dangerous commands
+```
+
+Install it with the `panel-mcp:guide` command:
+
+| Command | What it does |
+|---|---|
+| `php artisan panel-mcp:guide /path/to/guide.md` | Copy a Markdown file into place. |
+| `php artisan panel-mcp:guide` | Show where the guide lives and whether it is installed. |
+| `php artisan panel-mcp:guide --remove` | Delete the installed guide. |
+
+Clients are told to read the guide before they change anything. They can list the sections, open one (`section: "4"`) or search it. Only root administrators can read it.
+
+<Callout type="warn">
+
+Never put passwords, tokens or keys in the guide.
+
+</Callout>
+
+## Read-only SQL
+
+The `query_database` tool lets root administrators run read-only queries on game or plugin databases. It uses a separate database account that you create with SELECT only. The tool adds a statement filter, a read-only transaction and a 15-second limit.
+
+<Callout type="warn">
+
+Point it at game or plugin databases. Never point it at the panel's own database.
+
+</Callout>
+
+<Steps>
+<Step>
+
+Create the account and grant SELECT on each database:
+
+```sql
+CREATE USER 'panel_mcp_ro'@'127.0.0.1' IDENTIFIED BY 'a-long-random-password';
+GRANT SELECT ON `luckperms`.* TO 'panel_mcp_ro'@'127.0.0.1';
+GRANT SELECT ON `litebans`.* TO 'panel_mcp_ro'@'127.0.0.1';
+```
+
+</Step>
+<Step>
+
+Add the account to the panel's `.env`:
+
+```dotenv
+PANEL_MCP_SQL_USERNAME=panel_mcp_ro
+PANEL_MCP_SQL_PASSWORD=a-long-random-password
+PANEL_MCP_SQL_DATABASES=luckperms,litebans
+```
+
+</Step>
+<Step>
+
+Run `php artisan config:clear`.
+
+</Step>
+</Steps>

@@ -1,0 +1,39 @@
+---
+title: Configuration
+description: Every Panel Passkeys admin setting, the clear command and the table prefix variable.
+---
+
+## Admin settings
+
+Go to **Admin**, then **Extensions**, then **Panel Passkeys**.
+
+| Setting | Default | What it does |
+|---|---|---|
+| Passkeys per account | `10` | How many passkeys one account may hold, from 1 to 25. Lowering it keeps existing passkeys. Users just can't add more. |
+| Invite users to add a passkey | on | A one-time notice above the dashboard for accounts without a passkey. Users can dismiss it. |
+| Email on passkey changes | on | Emails the account owner when a passkey is added or removed. Needs working panel mail. |
+
+## Command
+
+| Command | What it does |
+|---|---|
+| `php artisan panel-passkeys:clear <user>` | Lists an account's passkeys and asks before removing them all. |
+| `php artisan panel-passkeys:clear <user> --force` | Removes them without asking. |
+
+`<user>` is a user id, username or email address. If a number matches both an id and a username, the command stops and asks you to use the email address.
+
+Use it for a user who lost every device that held a passkey. They can still sign in with their password (and two-step code), then add a new passkey.
+
+## Environment variable
+
+Set it in the panel's `.env` file, then run `php artisan config:clear`.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PANEL_PASSKEYS_TABLE_PREFIX` | `ext_passkeys_user_` | Prefix of the two tables (`...passkeys` and `...prefs`). |
+
+<Callout type="warn">
+
+Only change the prefix before you install, or to reuse tables from an earlier install with the same layout.
+
+</Callout>

@@ -1,0 +1,22 @@
+{
+  "title": "PandaGuard",
+  "description": "VPN, alt and bot detection",
+  "root": true,
+  "icon": "pandaguard",
+  "pages": [
+    "index",
+    "quick-start",
+    "plugin-installation",
+    "plugin-configuration",
+    "commands-and-permissions",
+    "anti-bot-and-verification",
+    "bedrock-players",
+    "dashboard",
+    "account-shield-and-vpn-pass",
+    "appeals-and-linked-networks",
+    "alerts-and-webhooks",
+    "api",
+    "privacy-and-data-sources",
+    "troubleshooting"
+  ]
+}

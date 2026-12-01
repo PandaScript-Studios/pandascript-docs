@@ -1,0 +1,65 @@
+---
+title: PandaGuard
+description: A hosted VPN, proxy, alt and bot detection service for Minecraft networks, with an official plugin and a staff dashboard.
+---
+
+PandaGuard decides, for every connection to your Minecraft network, whether to allow it, deny it, or ask the player to verify with Discord. The plugin on your server or proxy asks PandaGuard, obeys the answer and reports what happens next. You set what to block in the dashboard, and changes apply to the next connection with no restart.
+
+PandaGuard is in beta.
+
+- Dashboard: [guard.pandascript.dev](https://guard.pandascript.dev)
+- Plugin download: [PandaGuard.jar](https://guard.pandascript.dev/download/PandaGuard.jar) (current version 0.3.7-beta)
+
+## Requirements
+
+| What | Version |
+|---|---|
+| Proxy or server | Velocity, BungeeCord (and Waterfall), or Paper, Folia and Spigot from 1.8.8 |
+| Java | 21 or newer, on every platform |
+
+One jar runs on all of them. On a network, install it on the proxy only. Players on any Minecraft version your server or proxy accepts are checked.
+
+### Optional plugins
+
+| Plugin | What it adds |
+|---|---|
+| LiteBans | PandaGuard receives your bans and unbans, so it can catch ban evasion. |
+| Floodgate | PandaGuard can tell Bedrock players apart, including ones who linked a Java account. See [Bedrock players](/pandaguard/bedrock-players/). |
+
+## How a decision is made
+
+1. **PandaGuard's own IP database.** Each address is looked up for an ASN, a country and a set of flags such as VPN, hosting or mobile.
+2. **Your network's data.** Lists, bans, known players and other accounts seen on the same address.
+3. **Your policy.** The flags and signals are weighed against what your policy blocks. The result is a decision (`allow`, `deny` or `verify`) and a reason. See [Dashboard](/pandaguard/dashboard/).
+
+### Monitor and enforce
+
+A network runs in one of two modes. In `enforce` mode, denies are real. In `monitor` mode, PandaGuard decides and records, but always answers `allow`, and sets `wouldDeny` to `true` when it would have denied. Run monitor mode first to see what a policy would do before it affects any player.
+
+### Fail open
+
+PandaGuard should never be the reason players cannot join. The plugin lets a player in on a timeout (2 seconds), a network error or any 5xx response. A suspended network also allows connections.
+
+A network over its daily player limit keeps only its own bans and deny list. Every intelligence check (VPN, bots, Shield, passes and the rest) stops until the next UTC day. A network whose trial or paid plan ends moves to the Free plan: VPN and proxy blocking plus its own bans and lists, for up to 300 players a day. Those players are answered with `allow` and the reason `quota_exceeded`.
+
+## Features
+
+- **VPN, proxy, Tor and hosting detection** from PandaGuard's own IP database.
+- **Alt and ban-evasion detection**, including across linked networks.
+- **Bot protection**: a built-in anti-bot guard on your server, plus bot scoring on PandaGuard's side.
+- **Optional login verification** for new players, using a small verification server.
+- **Account Shield**: protected accounts confirm new locations with a linked Discord account.
+- **VPN Pass**: real players on a VPN can get themselves in.
+- **Appeals**: a built-in page for blocked players to write to your staff.
+- **Discord alerts** and **signed webhooks**.
+- **Bedrock support** through Geyser and Floodgate.
+- **A plugin API and a management API** for your own tools.
+- **Automatic plugin updates**, signed by PandaScript.
+
+## Where to start
+
+1. [Quick start](/pandaguard/quick-start/): get a key and see your first check.
+2. [Plugin installation](/pandaguard/plugin-installation/): install on Velocity, BungeeCord or Paper.
+3. [Plugin configuration](/pandaguard/plugin-configuration/): every `config.yml` key.
+4. [Dashboard](/pandaguard/dashboard/): decisions, reasons, IP flags and messages.
+5. [Troubleshooting](/pandaguard/troubleshooting/): when something does not work.

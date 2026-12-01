@@ -1,0 +1,117 @@
+---
+title: Plugin configuration
+description: Every key in the plugin's config.yml, with its default.
+---
+
+The plugin's `config.yml` only connects it to your network and sets a few options. Everything about detection (what to block, lists, messages players see when denied) is in the dashboard.
+
+## Applying changes
+
+Edit the file, then run `/pandaguard reload`. It never needs a restart. If the file has a YAML error, PandaGuard is off until you fix it, and `/pandaguard status` names the line.
+
+## Main settings
+
+```yaml title="config.yml"
+api-key: ""
+mode: enforce
+timeout-ms: 2000
+client-info: true
+litebans:
+  sync: true
+  import-existing: true
+debug: false
+auto-update: true
+endpoint: "https://guard.pandascript.dev"
+```
+
+| Key | Default | What it does |
+|---|---|---|
+| `api-key` | empty | A `pgs_` server key from **API keys** in the dashboard. Use one key per server or proxy. |
+| `mode` | `enforce` | `enforce` disconnects players PandaGuard denies, with your dashboard message. `shadow` asks and logs, but never disconnects anyone. |
+| `timeout-ms` | `2000` | The longest a login waits for PandaGuard, in milliseconds. After that the player is let in. Values are kept between 300 and 10000. Keep it at 2000 or below. |
+| `client-info` | `true` | Reports each player's client brand and settings 90 seconds after they join, for AFK and console client detection. |
+| `litebans.sync` | `true` | Sends LiteBans bans and unbans to PandaGuard, so ban evasion is caught. |
+| `litebans.import-existing` | `true` | Sends your active LiteBans bans once, the first time the plugin starts, with each banned player's recent addresses. |
+| `debug` | `false` | Prints every decision to the console. Refusals are always printed. |
+| `auto-update` | `true` | Downloads signed plugin updates by itself. See [Updates](/pandaguard/plugin-installation/#updates). |
+| `endpoint` | `https://guard.pandascript.dev` | Where PandaGuard runs. Leave it alone. |
+
+### Enforce and shadow
+
+- **enforce** is the default. To try a policy without kicking anyone, put the network in watch mode in the dashboard (**Policy**, then **Mode**) instead of changing this.
+- **shadow** is for running next to another anti-VPN plugin so you can compare before switching. The plugin asks and logs, but never disconnects anyone. Anti-bot and verification only log too.
+
+### LiteBans
+
+If LiteBans is installed, the plugin sends each ban and unban to PandaGuard. `/pandaguard status` shows `LiteBans sync` as `not installed`, `on` or `off`. If the first import fails, the console says so and it is tried again at the next start.
+
+## Anti-bot
+
+The `anti-bot` section is the plugin's own join-flood and bot guard. See [Anti-bot and verification](/pandaguard/anti-bot-and-verification/#anti-bot) for how it works.
+
+| Key | Default | What it does |
+|---|---|---|
+| `mode` | `on` | `on` turns away what it catches. `log` only says what it would do. `off` disables it. |
+| `joins-per-second` | `10` | Attack mode starts when more players than this, who haven't joined recently, arrive per second (averaged over 3 seconds). |
+| `quiet-seconds` | `30` | Attack mode ends after this many seconds below half that rate. |
+| `ip-limit` | `4` | Most logins per address within `limit-seconds`, from players who haven't joined recently. `0` turns it off. |
+| `subnet-limit` | `12` | The same, per /24 (IPv6 /48). `0` turns it off. |
+| `limit-seconds` | `10` | The window for the two limits above. |
+| `warm-up-seconds` | `120` | After the server starts there is no attack mode or limit for this long. |
+| `remember-days` | `14` | How long a player who got in stays remembered. Between 1 and 90. |
+| `check-username` | `true` | Turn away usernames no client could send. |
+| `check-protocol` | `true` | Turn away protocol versions no Minecraft release has. |
+| `check-hostname` | `true` | Turn away logins with no server address, once your network's domain is known. |
+| `domains` | `[]` | Your network's domains, for example `[example.net]`. Empty means they are learned from players PandaGuard lets in. |
+| `require-domain` | `false` | Also turn away players who typed a raw IP or another domain. Off by default because some players do join by IP. |
+| `flood-message` | see below | What players see during attack mode. |
+| `rate-limit-message` | see below | What players see when over a limit. |
+| `bot-message` | see below | What players see when a username, protocol or hostname check refuses them. |
+
+The default messages:
+
+```yaml title="config.yml"
+flood-message: "<yellow>Lots of people are joining right now. Try again in a few seconds."
+rate-limit-message: "<yellow>Too many logins from your connection. Wait a few seconds and try again."
+bot-message: "<red>Your connection was refused. If you think this is a mistake, contact the server staff."
+```
+
+<Callout type="warn">
+
+A `config.yml` written before anti-bot existed has no `anti-bot` section, and there anti-bot stays off until you add one. A fresh config has it on.
+
+</Callout>
+
+## Verification
+
+The `verification` section turns on login verification for new players. See [Anti-bot and verification](/pandaguard/anti-bot-and-verification/#login-verification) for the setup. Without the section, verification is off.
+
+| Key | Default | What it does |
+|---|---|---|
+| `mode` | `off` | `off`, `attack` (only during a join flood) or `always` (every player who hasn't passed yet). |
+| `server` | empty | On the proxy: the name of the verification server in `velocity.toml`. Without it, verification is off. |
+| `captcha` | `fallback` | `off`: failing the check means being disconnected. `fallback`: only players who fail the check get a CAPTCHA. `always`: everyone gets one. |
+| `remember-days` | `30` | How long a player who passed isn't asked again. Between 1 and 365. |
+| `serve` | `false` | Set to `true` only on the verification server itself (the backend), never on a proxy. |
+| `fail-message` | `<red>We couldn't verify your connection. Rejoin to try again.` | What players see when they fail. |
+
+## Plugin messages
+
+```yaml title="config.yml"
+messages:
+  prefix: "<#9aa3b2>PandaGuard <dark_gray>»</dark_gray> "
+  no-permission: "<red>You don't have permission to do that."
+  players-only: "<red>Only players can do that."
+  unreachable: "<red>Couldn't reach PandaGuard. Try again in a minute."
+  not-set-up: "<red>PandaGuard isn't set up yet. Put a server key in config.yml."
+```
+
+These are the plugin's own messages, written in [MiniMessage](https://docs.advntr.dev/minimessage/format.html). What players see when they are denied is set in the dashboard under **Messages**. See [Dashboard](/pandaguard/dashboard/#messages).
+
+| Key | When it shows |
+|---|---|
+| `prefix` | In front of every command reply. |
+| `no-permission` | Not used by any command in the current version. |
+| `players-only` | The console runs `/shield`. |
+| `unreachable` | `/shield` can't reach PandaGuard. |
+| `not-set-up` | A command runs before a valid server key is set. |

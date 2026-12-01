@@ -1,0 +1,89 @@
+---
+title: Appeals and linked networks
+description: A built-in appeal page for blocked players, and shared bans between networks you own.
+---
+
+## Appeals
+
+Appeals give blocked and banned players a built-in page to write to your staff, instead of a Discord DM or a form. It is off until you turn it on in **Policy**. While it is off nothing changes: `{appeal}` stays your custom appeal link or Discord.
+
+### How it works
+
+1. With Appeals on, the kick message for an appealable deny shows a link like `guard.pandascript.dev/appeal/<12 letters>` where `{appeal}` (or `{appeal_url}`) sits. The link belongs to that player on your network, can't be guessed, and works for 14 days after their latest denial. Tor, bot, Account Shield and linked-network denies get no link.
+2. The player opens it, signs in with Discord (old enough, as set in **Policy**), passes a human check and writes a message of up to 1000 characters. The page shows the reason in plain words and nothing else about the check.
+3. Staff see it under **Appeals** (with an open count), with a link to the player's page for recent checks and linked accounts. They approve, deny or reply only. The player sees the status and the reply on the same page.
+
+### Limits
+
+- One open appeal per player.
+- A Discord account may have three open at once.
+- A player waits a day after an answer before appealing again.
+- A Discord account linked (by a VPN Pass or Account Shield) to another banned player can't appeal.
+
+### What Approve does
+
+| Denied for | Approve |
+|---|---|
+| `banned` | Lifts the ban, the same as Unban on the player's page. |
+| `denylist` | Removes the deny-list entries that name this player (by uuid or name). An entry for an address, network or country covers other people, so approving is refused until you remove it under **Lists** (needs the Allow and deny lists permission). |
+| `ip_banned` | Refused with a message to unban the address under **IPs** first. Deny or reply instead. |
+| Every other appealable reason (`ban_evasion`, `country`, `asn`, `vpn`, `proxy`, `residential_proxy`, `hosting`, `abuse`, `alt_limit`, `risk`, `automated`) | An exemption for that one reason and that one player, for the time set in **Policy** (90 days by default). A VPN, proxy or hosting appeal lifts all three, since VPN servers are usually hosting addresses too. Bans, the deny list and every other rule still apply, like a VPN Pass, and a ban on the player ends the exemption. Refused while the player has an active ban: unban first, or deny. |
+
+Every action is in the audit log (`appeal.create`, `appeal.approve`, `appeal.deny`, `appeal.reply`, `appeal.refuse`, with `player.unban` or `list.remove` for the effect). A player let in by an exemption shows the signal `appeal` and the reason `appeal`.
+
+### Permissions
+
+Answering needs **Moderate players** (the same permission as banning). Approving a deny-list appeal also needs **Allow and deny lists**. Everyone on the network can see the queue. A management key needs `players:write`, and `lists:write` to approve a deny-list appeal.
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/networks/:id/appeals?status=` | Appeals, newest first, and the open count (`read`). Answers 404 while Appeals are off. |
+| `POST` | `/api/networks/:id/appeals/:appealId/decision` | Body `{ action: approve, deny or reply, reply? }` (`players:write`). |
+
+## Linked networks
+
+If you run more than one network, link them and they share enforcement: a player banned on one is refused on the others. Linked networks are part of the **Enterprise** plan, and every network in a link needs it.
+
+<Steps>
+<Step>
+
+### Link two networks
+
+In the dashboard open **Linked networks** on either network, pick the other one and press **Link**. You need to be the owner of both. Either owner can unlink at any time, and both audit logs record it.
+
+</Step>
+<Step>
+
+### Choose what each network accepts
+
+Player bans, IP bans and ban-evasion matching, each on its own switch per network. One network can accept everything while the other accepts nothing.
+
+</Step>
+<Step>
+
+### Decide whether to share ban reasons
+
+On by default. Turn it off and linked networks are told that a ban exists, and nothing more.
+
+</Step>
+</Steps>
+
+| Accepted | What happens on the accepting network |
+|---|---|
+| Player bans | A player with an active ban on a linked network is denied with `linked_banned`. The kick message names that network (`{source}`) and gives its reason (`{reason}`) when shared. |
+| IP bans | A banned address is denied with `linked_ip_banned`. |
+| Ban-evasion matching | A new account on a home address that a player banned on a linked network used is reported as `ban_evasion`, under the accepting network's own ban-evasion policy. Shared addresses (mobile carriers, relays, hosting) never link accounts. |
+
+A link is between two networks. With A linked to B and B linked to C, A's bans do not reach C: link each pair that should share. A network can have up to 8 links. Your own bans, your ban plugin's ban screen, your allow list and monitor mode all come first, as they do for your own bans.
+
+<Callout type="idea">
+
+Staff of a linked network never see your players, addresses, notes, connections or audit log. On a player they already know, they see that the player is banned on your network, when, and the reason if you share reasons. A ban-evasion match names the network, never the account. API keys and webhooks stay with their own network.
+
+</Callout>
+
+<Callout type="warn">
+
+A network shares and receives only while it is on Enterprise. If either side of a link leaves the plan, that link pauses in both directions and each network keeps enforcing its own bans and lists. It resumes when the plan is back.
+
+</Callout>

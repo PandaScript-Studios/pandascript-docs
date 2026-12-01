@@ -1,0 +1,143 @@
+---
+title: Alerts and webhooks
+description: Post notable connections to Discord, and send signed events to your own tools.
+---
+
+## Discord alerts
+
+PandaGuard can post notable connections to a Discord channel as they happen, so staff see ban evasion and bot waves without watching the dashboard.
+
+<Steps>
+<Step>
+
+### Make a webhook
+
+In Discord: channel settings, **Integrations**, **Webhooks**, **New webhook**, **Copy webhook URL**. Use a staff-only channel.
+
+</Step>
+<Step>
+
+### Paste it in PandaGuard
+
+In the dashboard open **Alerts**. Save, then press **Send test alert**. Only `discord.com` webhook addresses are accepted.
+
+</Step>
+<Step>
+
+### Pick what to post
+
+You can post: possible ban evasion, alt limit reached, join bots, AFK and console clients, VPN, proxy, Tor and hosting blocks (busy on large networks) and Account Shield holds.
+
+</Step>
+</Steps>
+
+Each alert links to the player or IP page. The same alert for the same player is posted at most once per cooldown (30 minutes by default). Addresses are shown as `203.0.x.x` unless you turn on full addresses. In monitor mode you can still get alerts for what would have been denied.
+
+<Callout type="idea">
+
+Player names are escaped and mentions are disabled, so a username can't format the message or ping anyone.
+
+</Callout>
+
+## Webhooks
+
+Webhooks send signed JSON events to your own tools as things happen: a Discord whitelist bot that removes banned players, a staff panel, a log. Set them up under **Webhooks** (needs the Network settings permission), or with a management key that has the `webhooks:write` scope.
+
+### Events
+
+| Event | When |
+|---|---|
+| `check.denied` | A login was denied, or would have been in monitor mode (`data.monitorMode`). |
+| `player.banned` | Staff or a key banned a player (every time, also a changed reason), or your ban plugin's ban made a player banned. |
+| `player.unbanned` | A banned player was unbanned. |
+| `alt.flagged` | A login shares an address with a banned account (`kind: ban_evasion`) or is over the alt limit (`alt_limit`). |
+| `pass.issued` | A player got a VPN Pass. Carries their Discord id and name if the endpoint includes Discord accounts. |
+| `appeal.created` | A player filed an appeal (Appeals on). Carries their Discord id and name if the endpoint includes Discord accounts. |
+| `appeal.resolved` | Staff approved or denied an appeal. Not sent for a reply-only answer. |
+| `shield.locked` | A login outside the player's Account Shield address lock was refused. |
+| `shield.challenge_failed` | Someone tried to confirm a held login with a Discord account that isn't the linked one. |
+| `webhook.test` | Only from **Send test event**. |
+
+### The request
+
+```http
+POST /pandaguard HTTP/1.1
+Content-Type: application/json
+User-Agent: PandaGuard-Webhooks/1 (+https://guard.pandascript.dev/docs/webhooks)
+PandaGuard-Event-Id: evt_0mi5k2x1aQ3fRt9ZpLw2
+PandaGuard-Event-Type: player.banned
+PandaGuard-Signature: t=1763301000,v1=5f2b0c…(64 hex characters)
+
+{
+  "id": "evt_0mi5k2x1aQ3fRt9ZpLw2",
+  "type": "player.banned",
+  "created": 1763301000,
+  "networkId": "0mi4zq8rcN2bLk7wQe",
+  "data": {
+    "player": { "uuid": "069a79f4-44e9-4726-a5be-fca90e38aaf5", "username": "Notch" },
+    "reason": "Cheating",
+    "expiresAt": null,
+    "source": "dashboard",
+    "staff": "Maya"
+  }
+}
+```
+
+- **Addresses.** `ip.address` is `null` and `ip.prefix` holds the /24 (IPv6 /48) unless you turned on full addresses for that endpoint. Discord accounts (`pass.issued`'s `discord`, `shield.challenge_failed`'s `attemptedBy`) are `null` unless you turned on Discord accounts. Player uuids and names are always included.
+- **Answer** with any 2xx within 3 seconds. Anything else, a redirect or no answer is retried after 5 minutes, 30 minutes, 2, 6 and 12 hours (6 attempts, about 21 hours), with the same body and event id. Deduplicate on `id`.
+- A delivery still failing after 24 hours is given up. An endpoint that has failed for a day (10 in a row, or over 90% of a day's attempts) is turned off and marked in the dashboard. Turn it back on there once it's fixed.
+- **Limits.** Each endpoint gets at most 120 events a minute and 500 waiting to be retried. `check.denied` and `shield.challenge_failed` get at most half of that, so a bot wave can't push out bans. Events over a cap are dropped and counted on the endpoint. You can have up to 5 endpoints per network, over https on port 443, on public hosts only.
+- **Order** is not guaranteed. Use `created` to order events.
+
+### Verify the signature
+
+`PandaGuard-Signature` is `t=<unix seconds>,v1=<hex HMAC-SHA256>`. It is computed with the endpoint's secret (`whsec_...`, shown once when you add the endpoint or rotate it) over `<t>.<raw body>`. Compute it over the raw bytes you received, compare in constant time, and refuse timestamps more than 5 minutes old so a captured request can't be replayed.
+
+<Tabs items={['Node.js', 'Python']}>
+<Tab value="Node.js">
+
+```js
+import crypto from "node:crypto";
+
+// rawBody: the request body exactly as received (a string or Buffer), before any JSON parsing.
+export function verifyPandaGuard(rawBody, header, secret, toleranceSeconds = 300) {
+  const parts = Object.fromEntries(String(header ?? "").split(",").map((p) => p.trim().split("=")));
+  const t = Number(parts.t);
+  if (!Number.isInteger(t) || Math.abs(Date.now() / 1000 - t) > toleranceSeconds) return false;
+  const expected = crypto.createHmac("sha256", secret).update(`${t}.${rawBody}`).digest();
+  const given = Buffer.from(String(parts.v1 ?? ""), "hex");   // bad hex decodes short, so the length check rejects it
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
+// Express: app.post("/pandaguard", express.raw({ type: "application/json" }), (req, res) => {
+//   if (!verifyPandaGuard(req.body, req.get("PandaGuard-Signature"), process.env.PANDAGUARD_WEBHOOK_SECRET)) return res.sendStatus(400);
+//   const event = JSON.parse(req.body);   // dedupe on event.id: a retry has the same id
+//   res.sendStatus(204);                   // answer within 3 s, then do the slow work
+// });
+```
+
+</Tab>
+<Tab value="Python">
+
+```python
+import hashlib, hmac, time
+
+def verify_pandaguard(raw_body: bytes, header: str, secret: str, tolerance: int = 300) -> bool:
+    parts = dict(p.strip().split("=", 1) for p in (header or "").split(",") if "=" in p)
+    try:
+        t = int(parts["t"])
+    except (KeyError, ValueError):
+        return False
+    if abs(time.time() - t) > tolerance:
+        return False
+    try:
+        expected = hmac.new(secret.encode(), f"{t}.".encode() + raw_body, hashlib.sha256).digest()
+        return hmac.compare_digest(expected, bytes.fromhex(parts.get("v1", "")))
+    except (AttributeError, TypeError, ValueError):
+        return False
+```
+
+</Tab>
+</Tabs>
+
+Rotating the secret takes effect at once, for retries too. The full schema of every payload is in the [OpenAPI document](https://guard.pandascript.dev/api/openapi.json) under `webhooks`.

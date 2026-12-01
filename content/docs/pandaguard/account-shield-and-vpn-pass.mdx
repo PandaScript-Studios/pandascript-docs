@@ -1,0 +1,119 @@
+---
+title: Account Shield and VPN Pass
+description: Protect accounts with Discord confirmation, and let real players on a VPN get themselves in.
+---
+
+## Account Shield
+
+Account Shield stops a stolen password being enough. A protected account must confirm new locations with the Discord account it linked.
+
+Account Shield is a plan feature and can be switched off in **Policy**. When it is off, enrolling answers with an explanation and no link.
+
+<Steps>
+<Step>
+
+### Enrol
+
+The player runs `/shield`. The plugin shows a message with a link. Staff can also require Shield for a player in the dashboard.
+
+</Step>
+<Step>
+
+### Link Discord
+
+The player opens the link, signs in with Discord and confirms. The account becomes `active`.
+
+</Step>
+<Step>
+
+### Verify new locations
+
+On a later login from a location PandaGuard has not trusted for that account, the check answers `decision: "verify"` with the reason `shield_verify` and a link in the message. The player is kicked with it. They confirm with the same Discord account and join again.
+
+</Step>
+<Step>
+
+### Trusted locations
+
+A confirmed location is trusted for a number of days (set in **Policy**, 30 by default) and renewed each time the player joins from it. Staff can remove trusted locations or turn Shield off for a player.
+
+</Step>
+<Step>
+
+### Address lock
+
+A shielded player can lock the account on the Shield page. They choose one of:
+
+- Only logins from addresses they list (IPv4 /16 to /32, IPv6 /32 to /128, up to 5).
+- Only logins from the provider and country of their last login.
+
+A login outside the lock is refused with `decision: "deny"` and the reason `shield_locked`. There is no Discord prompt to fall back on. The `shield_locked` message links back to the page, where only the linked Discord account can change or remove the lock. Staff can clear a lock from the Account Shield page.
+
+Turn locks off for the network in **Policy**. A lock is also not applied while Shield itself is off.
+
+</Step>
+</Steps>
+
+`/shield status` shows `off`, `pending` or `active`.
+
+## VPN Pass
+
+Blocking VPNs also blocks real players who need one: a strict campus or work network, a country that filters game servers, a privacy relay they can't turn off. VPN Pass lets those players fix it themselves in about half a minute, without your staff adding them to the allow list. It is off until you turn it on in **Policy**.
+
+<Steps>
+<Step>
+
+### The kick message carries a link
+
+When a check denies for an address type the pass covers, the response has `passUrl` and the same link in `message`, for example `guard.pandascript.dev/p/k7m2qx9pd4`. The code belongs to that player on your network and works for 30 minutes. Joining again shows the same link.
+
+</Step>
+<Step>
+
+### The player proves they are a person
+
+On the page they sign in with Discord and pass a human check. The Discord account must be older than your minimum (30 days by default, read from its id).
+
+</Step>
+<Step>
+
+### They join again
+
+The Minecraft account now has a pass (30 days by default). The check answers `decision: "allow"` with the reason `pass` and a `pass` entry in `signals`, and `cacheSeconds: 0`.
+
+</Step>
+</Steps>
+
+### What a pass covers
+
+A pass covers only the address-type blocks you tick in **Policy**: VPN, hosting, privacy relay and, if you choose, open proxy. Nothing else, ever:
+
+- Bans, IP bans and your deny list always win. A banned player is not offered a pass and can't get one.
+- Ban evasion, country rules, Tor, abuse lists, residential proxy score, alt limits, bot score, AFK-client kicks and Account Shield apply to pass holders exactly as to everyone else.
+- The overall risk gate still counts everything except the address type the pass let through.
+- If an address is also blocked for a type your pass doesn't cover (most VPN servers are hosting addresses too), a pass would change nothing, so no link is offered.
+
+### What stops it being abused
+
+- **One identity.** A pass ties the Minecraft account to one Discord account. One Discord account can hold passes for one Minecraft account per network unless you raise the limit. Expired and revoked passes keep counting for 90 days, so the limit can't be cycled.
+- **Bans follow the Discord account.** When a player is banned, their pass ends, and so does every pass held by the same Discord account (linked by a pass or by Account Shield). While that ban lasts, that Discord account can't get a pass for any account.
+- **Staff stay in control.** A player's page shows their pass and the Discord account behind it. Revoke it and the player can't get another until you reset it. Passes issued, refused (with the reason) and revoked are in the audit log, and **Overview** counts the passes issued.
+- **No bots.** The human check is verified on PandaGuard's side before anything is issued, and links can't be guessed.
+
+<Callout type="warn">
+
+A pass is still a way around your VPN block for anyone with an aged Discord account who is not yet banned. Keep the minimum account age high, and leave it off if you would rather review players one by one with the allow list.
+
+</Callout>
+
+### Wording
+
+The offer's text is the `pass_offer` message under **Messages**. `{pass}` in a kick message says where it goes. Players type the link by hand from the kick screen, so it is shown without `https://`.
+
+### Management API
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/networks/:id/passes` | Every pass on the network, newest first (`read`). |
+| `DELETE` | `/api/networks/:id/passes/:uuid` | Revoke a player's pass. They can't get a new one until it is reset (`players:write`). |
+| `POST` | `/api/networks/:id/passes/:uuid/reset` | Forget a pass and its Discord link, so the player may ask again (`players:write`). |

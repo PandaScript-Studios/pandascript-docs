@@ -1,0 +1,65 @@
+---
+title: Quick start
+description: Get a server key, install the plugin and check that PandaGuard answers.
+---
+
+<Steps>
+<Step>
+
+### Get a network
+
+During the beta, a network is made with an access code from the PandaScript team, which sets its plan. Keep the policy in `monitor` mode while you compare results.
+
+</Step>
+<Step>
+
+### Get a server key
+
+In the dashboard, open **API keys** and create a key of kind `server`. The secret starts with `pgs_` and is shown once, so put it in your plugin config straight away.
+
+</Step>
+<Step>
+
+### Install the plugin
+
+Put [PandaGuard.jar](https://guard.pandascript.dev/download/PandaGuard.jar) in your proxy's `plugins` folder, start it once, set `api-key` in `config.yml`, and run `/pandaguard reload`. The full steps are in [Plugin installation](/pandaguard/plugin-installation/).
+
+</Step>
+<Step>
+
+### Check it works
+
+Run `/pandaguard status`. It shows `Connected` with your network name and how long the check took.
+
+</Step>
+</Steps>
+
+## Check the key by hand
+
+You can also test a key without the plugin.
+
+```bash
+curl https://guard.pandascript.dev/v1/ping \
+  -H "Authorization: Bearer pgs_your_server_key"
+```
+
+```json
+{ "ok": true, "network": "Example Network", "snapshot": "2026-11-15" }
+```
+
+Then make a check:
+
+```bash
+curl -X POST https://guard.pandascript.dev/v1/check \
+  -H "Authorization: Bearer pgs_your_server_key" \
+  -H "Content-Type: application/json" \
+  -d '{"ip":"203.0.113.7","uuid":"069a79f4-44e9-4726-a5be-fca90e38aaf5","username":"Steve"}'
+```
+
+Kick the player with `message` when `decision` is `deny` or `verify`. Let them in when it is `allow`. Allow on a timeout or any 5xx. The fields are in [API](/pandaguard/api/).
+
+<Callout type="idea">
+
+Report joins, quits and bans to `/v1/events` as well. The official plugin does this for you. It improves alt, ban-evasion and bot detection.
+
+</Callout>

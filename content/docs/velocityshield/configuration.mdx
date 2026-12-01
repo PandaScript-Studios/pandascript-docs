@@ -1,0 +1,107 @@
+---
+title: Configuration
+description: Every setting in VelocityShield's config.yml.
+---
+
+All settings are in `plugins/velocityshield/config.yml`. Run `/vshield reload` after you change it.
+
+## PandaGuard
+
+```yaml
+pandaguard:
+  enabled: true
+  endpoint: "https://guard.pandascript.dev"
+  api-key: ""
+  mode: "enforce"
+  timeout-ms: 2000
+  compare-log: true
+  import-bans: true
+```
+
+| Key | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Use PandaGuard. Set `false` to use only the [built-in checks](/velocityshield/built-in-checks/). |
+| `endpoint` | `https://guard.pandascript.dev` | The PandaGuard address. Leave it as it is. |
+| `api-key` | empty | A server key (`pgs_...`) from your PandaGuard dashboard. Empty means use the network VelocityShield created, saved in `pandaguard.key`. A key here always wins. |
+| `mode` | `enforce` | `enforce`: PandaGuard decides. `shadow`: the built-in checks decide and PandaGuard's answer is only logged. |
+| `timeout-ms` | `2000` | How long to wait for PandaGuard before letting the player in. Between 250 and 10000. |
+| `compare-log` | `true` | Write both answers for every login to `pandaguard-compare.csv`. |
+| `import-bans` | `true` | With LiteBans, send your active bans to PandaGuard once. Bans and unbans after that are always sent. |
+
+See [PandaGuard](/velocityshield/pandaguard/) for how these fit together.
+
+## Providers
+
+```yaml
+providers:
+  proxycheck:
+    enabled: true
+    weight: 1.0
+    api-key: "YOUR_PROXYCHECK_API_KEY"
+  ip-api:
+    enabled: true
+    weight: 1.0
+  ipapi.is:
+    enabled: false
+    weight: 1.0
+    api-key: ""
+  vpnapi:
+    enabled: false
+    weight: 1.0
+    api-key: ""
+  iphub:
+    enabled: false
+    weight: 1.0
+    api-key: ""
+```
+
+Each provider has `enabled`, `weight` (how much its vote counts, default `1.0`) and, where it takes one, `api-key`. These are only used by the [built-in checks](/velocityshield/built-in-checks/).
+
+## Consensus
+
+| Key | Default | What it does |
+|---|---|---|
+| `consensus.min-vpn-votes` | `2` | How many providers must flag an address before a kick. `1` trusts any single provider (not recommended). |
+| `consensus.min-score` | `0.5` | The weighted share of answering providers that must flag it. `0.5` is half. |
+| `consensus.trust-mobile-networks` | `true` | Ask for more flags when the address belongs to a mobile carrier. |
+| `consensus.mobile-min-vpn-votes` | `3` | Flags needed for a mobile carrier address. |
+| `consensus.always-block-tor` | `true` | Block Tor exit nodes whatever the vote. |
+| `consensus.datacenter-is-decisive` | `true` | Block datacenter and hosting ranges on one provider's word. Never applies to mobile carriers. |
+| `allow-join-on-api-failure` | `true` | Let players in when no provider answers. |
+
+## Kick message
+
+```yaml
+kick-message:
+  title: "<red><bold>VPN Detected!</bold></red>"
+  message: |
+    <white>Please join without a VPN.</white>
+    <white>If this is a false positive, please open a ticket.</white>
+```
+
+Both lines use [MiniMessage](https://docs.advntr.dev/minimessage/format.html). The built-in checks show the title, a blank line and the message.
+
+When PandaGuard decides, players see the message from your PandaGuard dashboard instead. `title` is only used if PandaGuard sends no message.
+
+## Report webhook
+
+| Key | Default | What it does |
+|---|---|---|
+| `reporting.enabled` | `false` | POST each result to your own endpoint. |
+| `reporting.url` | empty | Where to send it. |
+| `reporting.api-key` | empty | Sent in the header below. |
+| `reporting.api-key-header` | `x-api-key` | The header name for the key. |
+| `reporting.server-name` | `proxy` | Which proxy the report came from. |
+| `reporting.mode` | `flagged` | `blocked`, `flagged` or `all`. See [Report webhook](/velocityshield/built-in-checks/#report-webhook). |
+
+## Timeouts, cache and debug
+
+| Key | Default | What it does |
+|---|---|---|
+| `api-connection-timeout` | `5000` | Milliseconds to wait for a provider to connect. |
+| `api-read-timeout` | `5000` | Milliseconds to wait for a provider's answer. |
+| `enable-cache` | `true` | Cache provider results. |
+| `cache-duration` | `24` | How long to keep a result. |
+| `cache-time-unit` | `HOURS` | `SECONDS`, `MINUTES`, `HOURS` or `DAYS`. |
+| `enable-debug` | `false` | Log every check, cache hit and bypass to the console. |
+| `config-version` | `1.4` | Used by the plugin. Don't change it. |

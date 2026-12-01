@@ -1,0 +1,69 @@
+---
+title: PandaGuard
+description: How VelocityShield uses PandaGuard, claiming your network, using your own key and turning it off.
+---
+
+[PandaGuard](https://guard.pandascript.dev) is a hosted service that detects VPNs, proxies, alts and bots for Minecraft networks. VelocityShield uses it by default. For the service itself, see the [PandaGuard docs](/pandaguard/).
+
+## What happens on login
+
+With PandaGuard on and a key available:
+
+1. VelocityShield asks PandaGuard about the player's address, name and UUID.
+2. If PandaGuard says to refuse, the player is kicked with the message set in your PandaGuard dashboard.
+3. If PandaGuard doesn't answer within `timeout-ms` (2 seconds by default) or is down, the player is let in.
+
+Players with the `velocityshield.bypass` permission, and addresses in `whitelist.txt`, are always let in. PandaGuard is still told about their login so it shows in the dashboard.
+
+VelocityShield also sends joins, quits and the player's client brand and settings, so PandaGuard can spot alts and bots.
+
+## Claiming your network
+
+A network created by VelocityShield starts unclaimed on the free plan. It blocks VPNs, proxies and Tor with PandaGuard's default rules.
+
+Claiming it lets you:
+
+- see every join and why a player was let in or refused,
+- ban players and addresses,
+- change what is blocked, add exceptions, and edit the message players see.
+
+To claim it, open the link the console prints on start, or run `/vshield claim` for a new one. A link works for one hour. `/vshield stats` shows `network: claimed` once it's done.
+
+## Using your own key
+
+If you already have a PandaGuard network, paste its server key (it starts with `pgs_`) from the PandaGuard dashboard into `config.yml`:
+
+```yaml
+pandaguard:
+  api-key: "pgs_..."
+```
+
+Then run `/vshield reload`. A key in `config.yml` always wins over `pandaguard.key`.
+
+## Shadow mode
+
+Shadow mode lets you try PandaGuard without it kicking anyone:
+
+```yaml
+pandaguard:
+  mode: "shadow"
+```
+
+In shadow mode VelocityShield's [built-in checks](/velocityshield/built-in-checks/) decide who gets in. PandaGuard is still asked about every login, and both answers are written side by side to `pandaguard-compare.csv` in the plugin folder. Use it to compare the two before you switch to `enforce`.
+
+The compare log is written in both modes while `compare-log` is `true`. In enforce mode VelocityShield's own column says `skipped`.
+
+## LiteBans
+
+With [LiteBans](https://www.spigotmc.org/resources/litebans.3715/) on the proxy, VelocityShield sends every ban and unban to PandaGuard, which uses them to spot ban evasion.
+
+With `import-bans: true` (the default), it also sends your active bans once, with each banned player's recent addresses from LiteBans history. After that first import it doesn't send them again.
+
+## Turning PandaGuard off
+
+```yaml
+pandaguard:
+  enabled: false
+```
+
+Run `/vshield reload`. VelocityShield goes back to its [built-in checks](/velocityshield/built-in-checks/) and sends nothing to PandaGuard.

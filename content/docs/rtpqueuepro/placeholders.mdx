@@ -1,0 +1,34 @@
+---
+title: Placeholders
+description: PlaceholderAPI placeholders for RTPQueue Pro.
+---
+
+RTPQueue Pro adds a PlaceholderAPI expansion with the identifier `rtpqueue`. It registers when the server starts and PlaceholderAPI is installed. The console shows `PlaceholderAPI expansion registered!`. If you do not see it, check that PlaceholderAPI is installed and that the server loaded it.
+
+## Queue placeholders
+
+These work for any player and in places without a player, such as holograms.
+
+| Placeholder | Returns |
+|---|---|
+| `%rtpqueue_inqueue%` | The number of players in the queue. |
+| `%rtpqueue_waiting%` | The same as `inqueue`. |
+| `%rtpqueue_groupsize%` | The value of `groupSize`. |
+| `%rtpqueue_playersneeded%` | How many more players the queue needs to fill a group. `0` if it is full. |
+
+## Player placeholders
+
+These need a player.
+
+| Placeholder | Returns |
+|---|---|
+| `%rtpqueue_queued%` | `Yes` if the player is in the queue, `No` if not. |
+| `%rtpqueue_position%` | The player's position in the queue, or `0` if they are not queued. The order is not always the order players joined. |
+| `%rtpqueue_timeleft%` | Time before `queueTimeout` removes the player, for example `45s` or `4m 30s`. `0` if they are not queued, `N/A` if `queueTimeout` is `0`. |
+| `%rtpqueue_time%` | The same as `timeleft`. |
+| `%rtpqueue_teleport_countdown%` | Seconds left before the group is teleported, as a number. Empty if the player is not queued, the countdown has not started, or `teleportCountdown` is `0`. |
+| `%rtpqueue_tp_countdown%` | The same as `teleport_countdown`. |
+| `%rtpqueue_teleport_countdown_formatted%` | ` - Teleporting in 5s` with colour codes, or empty when there is no countdown. Made to be added to the end of a message. |
+| `%rtpqueue_tp_countdown_formatted%` | The same as `teleport_countdown_formatted`. |
+
+The default `lookingForPlayer` message uses `%rtpqueue_teleport_countdown_formatted%` to show the countdown on the action bar.

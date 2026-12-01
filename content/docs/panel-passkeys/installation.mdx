@@ -1,0 +1,73 @@
+---
+title: Installation
+description: Install, update and remove Panel Passkeys on a Pterodactyl v2 panel.
+---
+
+Panel Passkeys is an extension for Pterodactyl Panel v2. Run these commands on the panel host.
+
+<Callout type="warn">
+
+Passkeys need the panel on HTTPS at the exact address in `APP_URL`. It does not run on Pterodactyl 1.x.
+
+</Callout>
+
+## From a release
+
+This is the recommended way.
+
+<Steps>
+<Step>
+
+Download `panel-passkeys.pteroext` from the [latest release](https://github.com/jackh54/pterodactyl-panel-passkeys/releases/latest).
+
+</Step>
+<Step>
+
+On the panel host, install and enable it:
+
+```bash
+cd /var/www/pterodactyl
+php artisan p:extension:install /path/to/panel-passkeys.pteroext --enable
+```
+
+</Step>
+<Step>
+
+Reload the panel in your browser. The sign-in page now has the passkey button, and every account page has a Passkeys card.
+
+</Step>
+</Steps>
+
+The install runs the extension's migration, which creates two `ext_passkeys_user_*` tables, and publishes its frontend.
+
+## From source
+
+Build the extension against your panel's SDK. Do this from a panel checkout where `npm ci && npm run build` has run.
+
+```bash
+git clone https://github.com/jackh54/pterodactyl-panel-passkeys.git && cd pterodactyl-panel-passkeys
+mkdir -p .sdk && (cd /path/to/panel/packages/sdk && npm pack --pack-destination "$OLDPWD/.sdk")
+mv .sdk/pterodactyl-sdk-*.tgz .sdk/pterodactyl-sdk.tgz
+composer install --no-dev --optimize-autoloader
+npm install && npm run build && npm test
+cd /var/www/pterodactyl
+php artisan p:extension:pack /path/to/pterodactyl-panel-passkeys --output=/tmp/panel-passkeys.pteroext
+php artisan p:extension:install /tmp/panel-passkeys.pteroext --enable
+```
+
+## Update
+
+Install the new `.pteroext` the same way and add `--replace`. Passkeys are kept.
+
+## Disable or remove
+
+| Command | What it does |
+|---|---|
+| `php artisan p:extension:disable panel-passkeys` | Turns the extension off and keeps everything. |
+| `php artisan p:extension:remove panel-passkeys` | Turns it off and also deletes its files. |
+
+Either way, users sign in with their password again. Their passkeys stay in the database, and come back if you enable the extension again, until you drop the two `ext_passkeys_user_*` tables.
+
+## Behind a proxy
+
+Panel Passkeys works behind Cloudflare or another reverse proxy, as long as users reach the panel at `APP_URL`. Set `TRUSTED_PROXIES` so the activity log and the login lockout see real client addresses.

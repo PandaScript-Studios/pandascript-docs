@@ -1,0 +1,61 @@
+---
+title: For developers
+description: Add your own tools to the Panel MCP server from another Pterodactyl extension.
+---
+
+Other extensions can add tools to the MCP server. Panel MCP does not need to be installed for your extension to work.
+
+## Add tools
+
+Implement `PanelMcp\Contracts\ProvidesTools` and return your tools from `tools()`:
+
+```php
+use PanelMcp\Contracts\ProvidesTools;
+use Pterodactyl\Models\User;
+
+class NetworkTools implements ProvidesTools
+{
+    public function tools(): array
+    {
+        return [
+            'get_player_count' => [
+                'scope' => 'panel:read',
+                'admin' => false,
+                'title' => 'Player count',
+                'description' => 'Players online across the network right now.',
+                'properties' => [],
+                'required' => [],
+                'run' => fn (array $args, User $user, object $grant) => ['online' => 42],
+            ],
+        ];
+    }
+}
+```
+
+Then tag the class in your extension provider's `register()` or `boot()`:
+
+```php
+$this->app->tag([NetworkTools::class], 'panel-mcp.tools');
+```
+
+Tagging only stores the class name. The class is loaded when the MCP server asks for tools, so your extension keeps working when Panel MCP isn't installed.
+
+## Tool fields
+
+| Field | What it does |
+|---|---|
+| `scope` | `panel:read`, `panel:control`, `panel:write` or `panel:manage`. |
+| `title` | Short title. |
+| `description` | What the tool does and when to use it. |
+| `properties` | JSON Schema properties for the arguments. |
+| `required` | Names of the required arguments. |
+| `run` | Called with the arguments, the signed-in `User` and the connection's grant. Returns text or an array. |
+| `admin` | `true` makes the tool root administrators only, and hidden from everyone else. |
+| `destructive` | `true` shows the tool to clients as destructive. |
+
+## Rules
+
+- The MCP server only checks the scope and the `admin` flag. Your tool must do its own permission checks.
+- To return an error to the client, throw `PanelMcp\ToolException` with a message.
+- Built-in tool names win over added ones, unless this panel build can't offer that built-in.
+- Malformed tools are skipped and logged.

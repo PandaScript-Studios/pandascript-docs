@@ -1,0 +1,105 @@
+---
+title: Tools and scopes
+description: The four scopes and every built-in tool, grouped by the scope it needs.
+---
+
+Panel MCP has 50 built-in tools. Each tool needs two things:
+
+- the scope you gave the connection, and
+- the panel permission that the matching API endpoint requires.
+
+A scope can only narrow what your account can already do. It never adds access.
+
+## Scopes
+
+| Scope | Name on the consent page | What it allows |
+|---|---|---|
+| `panel:read` | Read | See servers, status and resource use. Read the console, files, backups, ports, databases and activity. |
+| `panel:control` | Control | Start, stop, restart and kill servers. Send console commands, run schedules and take backups. |
+| `panel:write` | Change files and settings | Create, edit, rename, delete, archive and download-to-server files. Change startup settings, the Docker image and schedules. |
+| `panel:manage` | Manage backups, ports and databases | Restore, lock and delete backups. Add and remove ports. Create and delete databases and see their passwords. Rename and reinstall servers. |
+
+<Callout type="idea">
+
+Tools marked **admin** only exist for root administrators. Nobody else sees them in the tool list.
+
+</Callout>
+
+## Read
+
+| Tool | What it does |
+|---|---|
+| `list_servers` | Servers you can see, with live state. |
+| `get_server` | Details, limits, allocations, variables and image choices. |
+| `get_console` | Recent console output. |
+| `wait_for_console` | Wait for a console line, for example `Done (`. Waits up to 90 seconds. |
+| `list_files` | List a folder. |
+| `read_file` | Read a file. |
+| `search_files` | Search inside files, or for file names. |
+| `download_file` | Get any file, as base64 or as a link. |
+| `inspect_archive` | Look inside a jar or zip, read `plugin.yml`, or outline a `.class` file. |
+| `list_schedules` | List a server's schedules. |
+| `get_activity` | A server's activity log. |
+| `list_backups` | List backups. |
+| `download_backup` | A short-lived download link for a backup. |
+| `list_allocations` | Ports and their notes. |
+| `list_databases` | Databases. Passwords only with Manage access. |
+| `get_ops_guide` | **Admin.** Your team's operations guide. Answers once you [install a guide](/panel-mcp/configuration/#the-operations-guide). |
+| `query_database` | **Admin.** Read-only SQL. Exists only when you [set up a read-only account](/panel-mcp/configuration/#read-only-sql). |
+
+## Control
+
+| Tool | What it does |
+|---|---|
+| `power_action` | Start, stop, restart or kill a server. |
+| `send_command` | Run a console command and return the new output. |
+| `run_schedule` | Run a schedule now. |
+| `create_backup` | Take a backup, with a name, a lock and ignore patterns. |
+
+## Change files and settings
+
+| Tool | What it does |
+|---|---|
+| `edit_file` | Exact search-and-replace edits. |
+| `write_file` | Write a file. Overwriting needs an explicit `overwrite: true`. |
+| `create_folder` | Create a folder. |
+| `rename_file` | Move or rename. |
+| `copy_file` | Copy a file. |
+| `delete_files` | Delete files. |
+| `compress_files` | Create an archive. |
+| `decompress_file` | Unpack an archive. |
+| `pull_file` | Download a URL to the server. |
+| `upload_file` | Upload any file up to 4 MB. |
+| `create_upload_link` | A link for bigger uploads. |
+| `set_startup_variable` | Change a startup variable. |
+| `set_docker_image` | Switch to one of the images the server's egg offers. |
+| `update_server_config` | **Admin.** Change limits, startup command or image. |
+| `save_schedule` | Create or edit a schedule. |
+| `delete_schedule` | Delete a schedule. |
+| `save_schedule_task` | Add or edit a schedule task. |
+| `delete_schedule_task` | Delete a schedule task. |
+
+## Manage backups, ports and databases
+
+| Tool | What it does |
+|---|---|
+| `restore_backup` | Restore over the files, or onto a clean server. |
+| `delete_backup` | Delete a backup. |
+| `set_backup_lock` | Lock or unlock a backup. |
+| `add_allocation` | Add a port. |
+| `update_allocation` | Change a port's notes or make it primary. |
+| `remove_allocation` | Remove a port. |
+| `create_database` | Create a database and return the details for a plugin config. |
+| `rotate_database_password` | Set a new database password. |
+| `delete_database` | Delete a database. |
+| `rename_server` | Rename a server. |
+| `reinstall_server` | Reinstall a server. |
+
+## Good to know
+
+- On a panel build that is older than an action a tool needs, that tool is not listed.
+- Tools refuse suspended servers.
+- The panel's "require 2FA" setting also applies to MCP connections.
+- Restoring a backup, adding a port and creating a database count against the panel's own per-server limits, shared with the panel's web UI.
+- Every change is written to the activity log as the user who connected.
+- File paths that try to leave the server's folder are refused. Uploads report their size and SHA-256.

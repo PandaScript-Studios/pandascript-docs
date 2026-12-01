@@ -1,0 +1,13 @@
+{
+  "title": "Panel Passkeys",
+  "description": "Passkey sign-in for Pterodactyl",
+  "root": true,
+  "icon": "panel-passkeys",
+  "pages": [
+    "index",
+    "installation",
+    "configuration",
+    "for-your-users",
+    "troubleshooting"
+  ]
+}

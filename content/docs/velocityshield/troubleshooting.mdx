@@ -1,0 +1,37 @@
+---
+title: Troubleshooting
+description: Fixes for common VelocityShield problems.
+---
+
+## A real player was kicked
+
+1. Find out who decided. Run `/vshield stats`: if it says `enforce mode`, PandaGuard decided. Otherwise the built-in checks did.
+2. If PandaGuard decided, claim your network (`/vshield claim`) and open the player's join in the dashboard. It shows why they were refused, and you can add an exception there.
+3. If the built-in checks decided, run `/vshield lookup <their ip>` to see which providers flagged them.
+
+To let the player in straight away, either:
+
+- add their address with `/vshield whitelist add <ip>`, or
+- give them `velocityshield.bypass`.
+
+## The claim link doesn't work
+
+A claim link works for one hour. Run `/vshield claim` for a new one. If `/vshield stats` says `network: claimed`, the network has already been claimed. Sign in to [PandaGuard](https://guard.pandascript.dev) with the account that claimed it.
+
+## "PandaGuard check returned HTTP 401"
+
+PandaGuard doesn't know the key. Check that `pandaguard.api-key` in `config.yml` is a current server key from your dashboard, with no extra spaces. If you deleted the key in the dashboard, make a new one and paste it in, then run `/vshield reload`.
+
+## "creating the network failed" or "trying again in ... s"
+
+VelocityShield couldn't create your free PandaGuard network, usually because the proxy can't reach `guard.pandascript.dev` or PandaGuard is limiting how many networks one address can create. It keeps trying, and the built-in checks protect the proxy meanwhile. Check that the proxy can make outbound HTTPS connections.
+
+## "No proxycheck.io API key is set"
+
+This warning appears when the built-in checks are in use and proxycheck has no key. The other providers still work. Get a free key at [proxycheck.io](https://proxycheck.io/) and put it in `providers.proxycheck.api-key` for 1,000 lookups a day instead of 100.
+
+## Nobody is being kicked
+
+- With PandaGuard in `enforce` mode, only addresses PandaGuard refuses are kicked. An unclaimed network uses PandaGuard's default rules. Claim it to change what is blocked.
+- With the built-in checks, at least `min-vpn-votes` providers must agree. With only proxycheck and ip-api on, both must flag the address. Turn on more providers with free keys for more coverage.
+- Players with `velocityshield.bypass` are never checked. Check your permissions plugin doesn't give it to everyone, for example through a `*` wildcard.

@@ -1,0 +1,323 @@
+---
+title: API
+description: The plugin API for your own proxy plugin, and the management API for your own tools.
+---
+
+The official plugin already uses the plugin API. This page is for writing your own integration, or your own tools on top of the management API.
+
+The base address is `https://guard.pandascript.dev`.
+
+## Plugin API
+
+Everything under `/v1` authenticates with a server key in the `Authorization: Bearer pgs_...` header. Request bodies are JSON. Times are unix seconds.
+
+### POST /v1/check
+
+Call it on pre-login, or on login when you need the final online-mode UUID. The body limit is 4,000 characters.
+
+| Field | Type | Notes |
+|---|---|---|
+| `ip` | string | Required. IPv4 or IPv6 address of the player. Must be the real address, not your proxy's. |
+| `uuid` | string | Player UUID. Strongly recommended. |
+| `username` | string | Player name. |
+| `hostname` | string | Virtual host the player typed. |
+| `protocol` | number | Protocol version. |
+| `onlineMode` | boolean | Whether the proxy runs in online mode. |
+| `edition` | `java` or `bedrock` | Optional. `bedrock` for a Geyser or Floodgate player. A Floodgate UUID counts as Bedrock without it. Send it for players who linked a Java account. See [Bedrock players](/pandaguard/bedrock-players/). |
+| `xuid` | string | Optional. The Bedrock player's XUID (decimal), from Floodgate. |
+| `device` | string | Optional. Floodgate's device name, for example `Android` or `Xbox One`. Shown in the dashboard. |
+
+```json title="request"
+{
+  "ip": "203.0.113.7",
+  "uuid": "069a79f4-44e9-4726-a5be-fca90e38aaf5",
+  "username": "Steve",
+  "hostname": "play.example.com",
+  "protocol": 767,
+  "onlineMode": true
+}
+```
+
+```json title="response, denied"
+{
+  "id": "0m1x2y3z4abcdefghij",
+  "decision": "deny",
+  "reason": "vpn",
+  "message": "<red><bold>Example Network</bold></red><newline><newline><white>VPNs are not allowed on this server.</white>",
+  "wouldDeny": false,
+  "risk": 90,
+  "bot": 0,
+  "signals": [],
+  "ip": {
+    "address": "203.0.113.7",
+    "type": "vpn",
+    "asn": 64496,
+    "asOrg": "Example Hosting Ltd",
+    "country": "NL",
+    "flags": ["HOSTING", "VPN"],
+    "carrier": null,
+    "booster": null,
+    "vpnProvider": "ExampleVPN",
+    "residentialProxyScore": 0
+  },
+  "player": { "known": true, "alts": 0, "banned": false, "shield": "off", "edition": "java" },
+  "cacheSeconds": 0,
+  "passUrl": null
+}
+```
+
+```json title="response, allowed"
+{
+  "id": "0m1x2y3z4klmnopqrst",
+  "decision": "allow",
+  "reason": "clean",
+  "message": null,
+  "wouldDeny": false,
+  "risk": 0,
+  "bot": 0,
+  "signals": [],
+  "ip": {
+    "address": "198.51.100.20",
+    "type": "residential",
+    "asn": 64497,
+    "asOrg": "Example Broadband",
+    "country": "GB",
+    "flags": ["ISP"],
+    "carrier": null,
+    "booster": null,
+    "vpnProvider": null,
+    "residentialProxyScore": 0
+  },
+  "player": { "known": true, "alts": 0, "banned": false, "shield": "off", "edition": "java" },
+  "cacheSeconds": 300,
+  "passUrl": null
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | Check ID, shown in the dashboard. |
+| `decision` | `allow`, `deny` or `verify` | What to do with the connection. |
+| `reason` | string | See [Dashboard](/pandaguard/dashboard/#decisions-and-reasons). |
+| `message` | string or null | MiniMessage to show when disconnecting. Null when allowed. |
+| `wouldDeny` | boolean | True when the policy would deny but the network is in monitor mode. |
+| `risk` | number | Overall risk score, 0 to 100. |
+| `bot` | number | Bot score, 0 to 100. |
+| `signals` | array | Extra evidence: `{ id, points, detail? }`. For example `subnet_flood` or `private_address`, or the behaviour signals `crowded_address`, `fast_rotation` and `proxy_companion`, which add risk but only deny when your policy says so. |
+| `ip` | object | The address, [type](/pandaguard/dashboard/#ip-types-and-flags), ASN, organisation, country, flags, carrier, booster, VPN provider and `residentialProxyScore`. |
+| `player` | object or null | Null without a UUID. Otherwise `known`, `alts`, `banned`, `shield` (`off`, `pending` or `active`) and `edition` (`java` or `bedrock`). |
+| `cacheSeconds` | number | How long the plugin may cache an allow. 0 means do not cache. |
+| `passUrl` | string or null | Where this player can get a VPN Pass, when the deny is one a pass covers and your network offers them. Already in `message`. Valid for 30 minutes. |
+
+#### Timeouts and caching
+
+- Use a **2 second timeout**. On a timeout, a network error or any 5xx, **allow** the player and log it at most once a minute.
+- Cache only allows, and only for `cacheSeconds`, keyed by IP and UUID. It is 300 for a clean, low-risk allow and 0 otherwise, so denies, verifies and monitor results are never cached.
+- A `429` means too many requests. Allow the player and wait `Retry-After` seconds before the next request.
+- A `401` means the key is wrong or revoked. Log it loudly.
+- Treat any `reason` you don't know like any other: act on `decision`.
+- A `private_address` signal means your proxy is passing a private address. See [Plugin installation](/pandaguard/plugin-installation/#behind-anti-ddos-proxies).
+
+### POST /v1/events
+
+Report what happened after login. At most 100 events per request, flushed about every 5 seconds or on shutdown. The body limit is 64,000 characters.
+
+| `type` | Fields | Send when |
+|---|---|---|
+| `join` | `uuid`, `username`, `ip` | Player finished logging in. |
+| `quit` | `uuid`, `sessionSeconds`, `ip?` | Player disconnected. |
+| `client` | `uuid`, `brand?`, `channels?`, `locale?`, `viewDistance?`, `chatMode?`, `skinParts?`, `mainHand?`, `latency?`, `rotated?`, `moved?`, `chatted?` | About two minutes after join. Drives AFK and console client detection. |
+| `ban` | `uuid`, `username?`, `reason?`, `staff?`, `expiresAt?`, `banIp?`, `ips?` (max 5) | Your ban plugin bans someone. |
+| `unban` | `uuid` | Your ban plugin unbans someone. |
+
+Every event may also carry `at`, a unix timestamp. For `ban` and `unban`, `at` should be unix milliseconds from the ban plugin's own record (seconds are accepted). If a batch gets no `200`, send the same batch again: each event is applied once.
+
+```json title="request"
+{
+  "events": [
+    { "type": "join", "uuid": "069a79f4-44e9-4726-a5be-fca90e38aaf5", "username": "Steve", "ip": "198.51.100.20" },
+    { "type": "client", "uuid": "069a79f4-44e9-4726-a5be-fca90e38aaf5", "brand": "vanilla", "locale": "en_gb", "viewDistance": 12, "latency": 38, "rotated": true, "moved": true, "chatted": false },
+    { "type": "quit", "uuid": "069a79f4-44e9-4726-a5be-fca90e38aaf5", "sessionSeconds": 1840 },
+    { "type": "ban", "uuid": "61699b2e-d327-4a01-9f1e-0ea8c3f06bc6", "username": "Alex", "reason": "Griefing", "staff": "Notch", "expiresAt": null, "banIp": true },
+    { "type": "unban", "uuid": "853c80ef-3c37-49fd-aa49-938b674adae6" }
+  ]
+}
+```
+
+```json title="response"
+{
+  "accepted": 5,
+  "actions": [
+    { "uuid": "069a79f4-44e9-4726-a5be-fca90e38aaf5", "action": "kick", "reason": "automated", "message": "<red>Automated clients are not allowed here.</red>" }
+  ]
+}
+```
+
+`accepted` counts events with a usable UUID. Apply every entry in `actions`: today that is `kick` the player with `message`.
+
+### POST /v1/shield/enroll
+
+Backs the in-game `/shield` command. Show `message` to the player. It contains their link.
+
+| Field | Type | Notes |
+|---|---|---|
+| `uuid` | string | Required. |
+| `username` | string | Required. |
+| `ip` | string | Required. The player's real address. |
+
+```json title="response"
+{
+  "status": "pending",
+  "url": "https://guard.pandascript.dev/shield/k7m2qx9pwd",
+  "message": "<gold><bold>Account Shield</bold></gold><newline><newline><white>Link your Discord to protect <yellow>Steve</yellow>:</white><newline><aqua>https://guard.pandascript.dev/shield/k7m2qx9pwd</aqua>"
+}
+```
+
+`url` is null when Shield is switched off for the network, when self-enrol is off and staff have not required it for the player, or when the account is already active and the network does not allow address locks. For an already active account on a network that allows locks, `status` is `active` and `url` is a link to the lock settings. `message` explains either way.
+
+### GET /v1/shield/:uuid
+
+Backs `/shield status`. The answer is `{ "status": "active" }`, where `status` is `off`, `pending` or `active`.
+
+### GET /v1/ping
+
+Validate the key on plugin startup. Print the network name and snapshot version.
+
+```json title="response"
+{ "ok": true, "network": "Example Network", "snapshot": "2026-11-15", "claimUrl": null }
+```
+
+`claimUrl` is a claim link while the network has no owner (see `/v1/provision`), and `null` once it has one. Each link works for one hour, and every ping returns a new one.
+
+### POST /v1/provision
+
+Needs no key. It lets a plugin with no key set itself up on first start. It makes a network on the Free plan and answers with its server key and a claim link. Whoever opens the link and signs in with Discord becomes the network's owner. The link works once, and for one hour. `/v1/ping` gives a new one.
+
+```json title="request"
+{ "plugin": "VelocityShield", "version": "1.4.0", "platform": "velocity" }
+```
+
+```json title="response"
+{ "networkId": "0mk3x9q2aB7cD9eF1gH", "networkName": "VelocityShield server 7K2Q", "serverKey": "pgs_...", "claimUrl": "https://guard.pandascript.dev/claim/...", "plan": "free" }
+```
+
+All three request fields are optional strings of at most 40 characters. Save `serverKey`: it is not shown again. One address can make 3 networks a day. Past that the answer is `429` with `Retry-After`. Call it once, on first start only.
+
+### Errors
+
+Errors are `{ "error": "<code>", "message": "<text>" }` with a 4xx or 5xx status.
+
+```json title="401"
+{ "error": "invalid_key", "message": "Unknown or revoked server key." }
+```
+
+| Status | `error` | Meaning |
+|---|---|---|
+| `400` | `invalid_request` | Body is not JSON, a field is missing, or `events` is not an array or has more than 100 entries. |
+| `400` | `invalid_ip` | `ip` is not an IPv4 or IPv6 address. |
+| `401` | `invalid_key` | Unknown or revoked server key. |
+| `413` | `too_large` | Request body too large. |
+| `429` | `rate_limited` | Too many requests for this key. Back off, and allow the player. |
+| `5xx` | none | Treat as a failure and allow the player. |
+
+## Management API
+
+The management API is for your own tools and bots. It is the dashboard's API, called with a `manage` key instead of a login. Create one in **API keys**. The secret starts with `pgm_`. Management keys are a plan feature, so they are only available on plans that include the Management API.
+
+```bash
+curl https://guard.pandascript.dev/api/networks/NETWORK_ID/players?filter=banned \
+  -H "Authorization: Bearer pgm_your_manage_key"
+```
+
+- A key reaches **its own network only**. Lists return `{ items, cursor }`. Pass `?cursor=` to continue and `?limit=` (max 100).
+- A key always has `read`. Add the write scopes it needs and nothing else.
+- Keys act with full rights inside their scope, whatever the roles of your staff are.
+- Network settings, members, invites, keys and the admin routes need a signed-in dashboard session and are not available to keys.
+
+The whole management API is described in [OpenAPI 3.1](https://guard.pandascript.dev/api/openapi.json), for Postman, Insomnia or a code generator. Each operation's `x-scope` is the scope it needs.
+
+### read: read everything
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/networks/:id` | Network summary and usage |
+| `GET` | `/api/networks/:id/overview` | 24 hour totals and charts |
+| `GET` | `/api/networks/:id/checks` | Connection checks (filters: `decision`, `reason`, `ipType`, `country`, `asn`, `username`, `uuid`, `ip` or CIDR, `from`, `to`, `q`) |
+| `GET` | `/api/networks/:id/players` | Players (filters: `q`, `filter`) |
+| `GET` | `/api/networks/:id/players/:uuid` | Player profile and activity summary |
+| `GET` | `/api/networks/:id/players/:uuid/history` | A player's checks (same filters as checks) |
+| `GET` | `/api/networks/:id/ips/:ip` | IP profile |
+| `GET` | `/api/networks/:id/lookup?ip=` | Look up any address |
+| `GET` | `/api/networks/:id/lists` | Allow and deny lists |
+| `GET` | `/api/networks/:id/shield` | Account Shield accounts |
+| `GET` | `/api/networks/:id/policy` | Policy |
+| `GET` | `/api/networks/:id/messages` | Kick messages |
+| `GET` | `/api/networks/:id/branding` | Branding |
+| `GET` | `/api/networks/:id/audit` | Audit log |
+
+### players:write: players, IPs and Shield
+
+| Method | Path | What it does |
+|---|---|---|
+| `PATCH` | `/api/networks/:id/players/:uuid` | Trust or suspect automated clients, set tags |
+| `POST` | `/api/networks/:id/players/:uuid/ban` | Ban a player |
+| `DELETE` | `/api/networks/:id/players/:uuid/ban` | Unban a player |
+| `POST` | `/api/networks/:id/ips/:ip/ban` | Ban an address |
+| `DELETE` | `/api/networks/:id/ips/:ip/ban` | Unban an address |
+| `POST` | `/api/networks/:id/notes` | Add a note |
+| `DELETE` | `/api/networks/:id/notes/:noteId` | Delete a note |
+| `POST` | `/api/networks/:id/reports` | Report a false positive or negative |
+| `POST` | `/api/networks/:id/shield/:uuid/require` | Require Account Shield for a player |
+| `DELETE` | `/api/networks/:id/shield/:uuid` | Turn Shield off and unlink |
+| `DELETE` | `/api/networks/:id/shield/:uuid/trusted/:context` | Remove a trusted location |
+
+### lists:write: allow and deny lists
+
+| Method | Path | What it does |
+|---|---|---|
+| `POST` | `/api/networks/:id/lists` | Add an entry |
+| `DELETE` | `/api/networks/:id/lists/:list/:kind/:value` | Remove an entry |
+
+### data:export: CSV exports
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/networks/:id/checks/export` | Connections as CSV (same filters as checks, up to 50,000 rows) |
+| `GET` | `/api/networks/:id/players/:uuid/history/export` | One player's history as CSV |
+| `GET` | `/api/networks/:id/players/export` | The players list as CSV |
+
+### policy:write: policy, messages and branding
+
+| Method | Path | What it does |
+|---|---|---|
+| `PUT` | `/api/networks/:id/policy` | Save the policy |
+| `PUT` | `/api/networks/:id/messages` | Save kick messages |
+| `POST` | `/api/networks/:id/messages/preview` | Render a message with sample values |
+| `PUT` | `/api/networks/:id/branding` | Save branding |
+
+### webhooks:write: webhooks
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/networks/:id/webhooks` | List endpoints (reading needs this scope too: URLs can hold tokens) |
+| `POST` | `/api/networks/:id/webhooks` | Add an endpoint. The signing secret is in the response, once |
+| `PATCH` | `/api/networks/:id/webhooks/:webhookId` | Change URL, events, IP setting, or turn it on or off |
+| `DELETE` | `/api/networks/:id/webhooks/:webhookId` | Delete an endpoint |
+| `POST` | `/api/networks/:id/webhooks/:webhookId/secret` | Rotate the signing secret |
+| `POST` | `/api/networks/:id/webhooks/:webhookId/test` | Send a `webhook.test` event now |
+| `GET` | `/api/networks/:id/webhooks/:webhookId/deliveries` | The newest 50 deliveries |
+
+VPN Pass and Appeals routes are listed on [Account Shield and VPN Pass](/pandaguard/account-shield-and-vpn-pass/#management-api) and [Appeals and linked networks](/pandaguard/appeals-and-linked-networks/#permissions).
+
+### Dashboard roles
+
+Signed-in staff are limited by role. Keys use scopes instead.
+
+| Role | Can |
+|---|---|
+| `viewer` | Read. |
+| `moderator` | Also ban, write notes, edit lists and manage Shield. |
+| `admin` | Also edit policy, messages and branding, and manage keys and invites. |
+| `owner` | Also manage members and delete the network. |
+
+Non-GET requests from a browser session must send a same-origin `Origin` header. Keys do not need one.

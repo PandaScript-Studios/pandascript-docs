@@ -1,0 +1,66 @@
+---
+title: Built-in checks
+description: How VelocityShield decides with IP reputation services when PandaGuard is off or not ready.
+---
+
+VelocityShield's built-in checks decide who gets in when:
+
+- PandaGuard is off (`pandaguard.enabled: false`),
+- PandaGuard is in `shadow` mode, or
+- the free PandaGuard network hasn't been created yet.
+
+When PandaGuard is in `enforce` mode with a key, these checks are skipped.
+
+## Providers
+
+VelocityShield can ask up to five IP reputation services. Every enabled provider is asked at the same time.
+
+| Provider | Key | Free limit | On by default | Notes |
+|---|---|---|---|---|
+| [proxycheck.io](https://proxycheck.io/) | Optional | 100 a day, 1,000 a day with a free key | Yes | Proxy and VPN type. |
+| [ip-api.com](https://ip-api.com/) | None | 45 a minute | Yes | The only one that reports mobile carriers, which keeps phone and console players from being kicked. |
+| [ipapi.is](https://ipapi.is/) | Required | 1,000 a day | No | VPN, proxy, Tor, datacenter. Without a key it returns location only, so it abstains. |
+| [vpnapi.io](https://vpnapi.io/) | Required | 1,000 a day | No | VPN, proxy, Tor, relay. |
+| [iphub.info](https://iphub.info/) | Required | 1,000 a day | No | Only its datacenter/VPN answer (`block=1`) counts. Its "suspicious" answer (`block=2`) is ignored as too noisy. |
+
+A provider that errors, times out or has no key **abstains**. It never counts as a vote either way, so one service having a bad day can't get a player kicked or let one through.
+
+## How the decision is made
+
+1. **Tor** exit nodes are blocked, whatever the vote (`always-block-tor`).
+2. **Datacenter and hosting** ranges are blocked on one provider's word (`datacenter-is-decisive`). Real players don't connect from hosting providers. Mobile carriers are never treated as hosting.
+3. **Mobile carriers** need `mobile-min-vpn-votes` flags (3 by default) instead of `min-vpn-votes`, because carriers put many real players behind a few addresses and reputation services often mislabel them.
+4. Otherwise a player is blocked only when at least `min-vpn-votes` providers flag the address **and** the weighted share of flags reaches `min-score`.
+5. If no provider answered, `allow-join-on-api-failure` decides. It's `true` by default, so players are let in.
+
+Each provider has a `weight`. Give a paid service a higher weight to trust it more than the free ones.
+
+Run `/vshield lookup <ip>` to see what each provider said and why an address would be let in or kept out.
+
+## Cache
+
+Results are cached for 24 hours by default (`cache-duration` and `cache-time-unit`), so a returning player doesn't use up your provider limits. The cache is saved to `ip_cache.json` and survives restarts. Clear it with `/vshield cache clear`.
+
+## Report webhook
+
+VelocityShield can POST each result to your own endpoint, for example so a support bot can show a player which services flagged them when they open a ticket. It's sent in the background and never delays a login.
+
+```yaml
+reporting:
+  enabled: true
+  url: "https://api.example.net/api/vpn/report"
+  api-key: "your-secret"
+  api-key-header: "x-api-key"
+  server-name: "proxy"
+  mode: "flagged"
+```
+
+`mode` picks which results are sent:
+
+| Mode | Sends |
+|---|---|
+| `blocked` | Only kicks. |
+| `flagged` | Kicks, plus players a provider flagged but the vote let in. These are the players most likely to open a false-positive ticket. |
+| `all` | Every check. |
+
+Each report is a JSON object with `player`, `uuid`, `ip`, `blocked`, `score`, `votes_vpn`, `votes_total`, `reason`, `connection_type`, `checked_at`, `source` (`velocityshield`), `server`, and, when known, `isp`, `asn` and `country`. It also has a list of providers, each with `name`, `verdict`, `detail` and `latency_ms`.

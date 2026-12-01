@@ -1,0 +1,83 @@
+---
+title: Plugin installation
+description: Install the PandaGuard plugin on Velocity, BungeeCord or Paper.
+---
+
+The PandaGuard plugin asks, obeys and reports. One jar runs on **Velocity**, **BungeeCord** (and Waterfall) and **Paper** (and Folia, and Spigot from 1.8.8). It needs Java 21 on every platform.
+
+Paper 1.16.5 and 1.17.1 also need the startup flag `-DPaper.IgnoreJavaVersion=true` to run on Java 21.
+
+Detection settings (what to block, lists, messages) stay in the dashboard. The plugin's `config.yml` holds the connection, a few options and its own [anti-bot guard](/pandaguard/anti-bot-and-verification/).
+
+## Install
+
+<Steps>
+<Step>
+
+### Put the jar in plugins
+
+[Download PandaGuard.jar](https://guard.pandascript.dev/download/PandaGuard.jar) (beta) and put it in the `plugins` folder.
+
+On a network, install it on the **proxy only**: the proxy sees every login first. A Paper server behind a proxy turns its own checks off and logs a warning.
+
+</Step>
+<Step>
+
+### Start once
+
+The server writes `plugins/PandaGuard/config.yml` (`plugins/pandaguard/config.yml` on Velocity).
+
+</Step>
+<Step>
+
+### Set the server key
+
+In the dashboard open **API keys**, create a **Server** key, and set it as `api-key` in `config.yml`. Use one key per proxy or server so each shows up on its own.
+
+</Step>
+<Step>
+
+### Reload and check
+
+Run `/pandaguard reload`, then `/pandaguard status` to see it connected.
+
+</Step>
+</Steps>
+
+<Callout type="idea">
+
+PandaGuard never locks your server. If it is slow, unreachable or the key is wrong, players are let in and the plugin keeps trying in the background.
+
+</Callout>
+
+## Behind anti-DDoS proxies
+
+The proxy must see the real player address, using PROXY protocol or the vendor's plugin. If checks return a `private_address` signal, the address PandaGuard receives is private and no check can be accurate.
+
+For Bedrock players through Geyser, see [Bedrock players](/pandaguard/bedrock-players/).
+
+## Updates
+
+With `auto-update: true` (the default), the plugin checks for new versions a minute after start and every few hours. It installs a version only if all of this holds:
+
+- It is newer than the version you run. An older version is only accepted when your network pinned it.
+- It is signed by PandaScript.
+- The file has exactly the signed size and checksum.
+
+Most updates apply without a restart, and the whole jar is also put in place for the next restart. Updates that change the part the server itself loaded wait for that restart. The console says which happened, for example `PandaGuard 0.3.1 applied without a restart` or `PandaGuard 0.4.0 downloaded, applies on next restart`. The plugin never restarts or reloads anything itself.
+
+| Where | Where the new jar goes |
+|---|---|
+| Paper and Folia | The server's update folder. |
+| Velocity and BungeeCord | It replaces the plugin's own jar, so there is never a second PandaGuard jar in `plugins/`. |
+| Windows | A running jar can't be replaced. The verified jar waits in `plugins/PandaGuard/update/` and the console says which file to replace while the server is stopped. |
+
+The jar that was replaced is kept in `plugins/PandaGuard/update/previous/`. If you put it back by hand, that release is not installed again by itself.
+
+### Update channels and turning updates off
+
+The dashboard (**API keys**) has its own switch for the network, the channel (stable or beta) and an optional pinned version. Networks on `stable` get stable releases. Networks on `beta` get whichever is newest.
+
+`auto-update: false` in `config.yml` always wins. The dashboard cannot turn updates back on for that server.
+
+Run `/pandaguard update` to check right now. `/pandaguard status` shows where things stand.

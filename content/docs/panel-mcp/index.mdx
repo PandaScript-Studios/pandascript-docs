@@ -1,0 +1,49 @@
+---
+title: Panel MCP
+description: A free extension that puts an MCP server inside your Pterodactyl v2 panel, so AI assistants can manage your servers as you.
+---
+
+Panel MCP adds an [MCP](https://modelcontextprotocol.io) server to your Pterodactyl panel. You connect Claude, ChatGPT, Cursor or any other MCP client with your normal panel sign-in. The assistant can then read consoles, edit configs, restart servers and manage schedules, with exactly the permissions your account already has.
+
+Panel MCP is free and open source under the MIT licence.
+
+- Source code and downloads: [github.com/jackh54/pterodactyl-panel-mcp](https://github.com/jackh54/pterodactyl-panel-mcp)
+- Releases: [latest release](https://github.com/jackh54/pterodactyl-panel-mcp/releases/latest)
+- Marketplace: [Panel MCP on the Pterodactyl Marketplace](https://pterodactyl.io/marketplace?product=132971)
+
+## Requirements
+
+| What | Version |
+|---|---|
+| Panel | Pterodactyl Panel v2 (the `2.0-develop` branch and its extension SDK) |
+| PHP | 8.3 or newer |
+
+Panel MCP does not run on Pterodactyl 1.x.
+
+Panel MCP runs inside the panel process. It needs no extra service, port, container or database.
+
+## Features
+
+- **No API keys.** The client signs in with OAuth 2.1, the same way you sign in to the panel (password, 2FA, passkeys). You choose what it may do on a consent page.
+- **Never more than you.** Every tool checks the same panel permission as the matching API endpoint. A subuser with console-only access gets console-only tools.
+- **Everything on the record.** Each action lands in the panel's activity log once, as you.
+- **One click to cut it off.** Account, then Connected Apps, lists every app with its access and last use. Remove one and its tokens stop working at once.
+- **50 built-in tools** for consoles, files, schedules, backups, ports, databases and server settings. See [Tools and scopes](/panel-mcp/tools-and-scopes/).
+- **Four scopes** (Read, Control, Change files and settings, Manage backups, ports and databases) so you can give an assistant read-only access.
+- **House rules for the assistant.** Add your own instructions in the admin area, and install an operations guide that the assistant reads before it changes anything.
+- **Extensible.** Other extensions can add their own tools. See [For developers](/panel-mcp/for-developers/).
+
+## How it works
+
+1. Your MCP client finds the panel's authorization server and registers itself.
+2. You sign in to the panel and approve the connection on a consent page. The page shows where you will be sent back to, and lets you choose the scopes.
+3. The client gets an access token (valid for 1 hour) and a refresh token (valid for 30 days, rotated each time it is used).
+4. The client calls tools on `/mcp`. Each call is checked against the scopes you granted and your panel permissions.
+
+## Where to start
+
+1. [Installation](/panel-mcp/installation/): add the extension to your panel.
+2. [Connecting clients](/panel-mcp/connecting-clients/): add the server to Claude, ChatGPT, Cursor and others.
+3. [Tools and scopes](/panel-mcp/tools-and-scopes/): what each tool does and which scope it needs.
+4. [Configuration](/panel-mcp/configuration/): environment variables, the operations guide and read-only SQL.
+5. [Troubleshooting](/panel-mcp/troubleshooting/): when something doesn't work.

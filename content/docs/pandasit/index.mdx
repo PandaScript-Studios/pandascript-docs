@@ -1,0 +1,62 @@
+---
+title: PandaSit
+description: A small plugin that lets players sit on stair blocks.
+---
+
+PandaSit lets players sit on stair blocks. A player right-clicks a stair and sits on it. They stand up by sneaking or moving.
+
+PandaSit is free and open source under the MIT licence.
+
+- Source code: [github.com/jackh54/PandaSit](https://github.com/jackh54/PandaSit)
+
+## Requirements
+
+| What | Version |
+|---|---|
+| Server | Paper |
+| Minecraft | 1.20 or newer (the plugin sets `api-version: 1.20` and is built against the Paper 1.21 API) |
+| Java | 17 or newer |
+
+PandaSit has no dependencies and no commands.
+
+## Features
+
+- **Right-click to sit** on any stair block in your list.
+- **One player per stair.** A stair that someone is sitting on cannot be used by a second player.
+- **Stand up** by sneaking, moving to another block, or by the stair being broken. Leaving the server also stands the player up.
+- **Stair list in config.** Choose which stairs can be sat on. The default list covers the vanilla stairs.
+- **Optional permission.** Turn on `require-permission` to limit sitting to players who have a permission.
+
+## How it works
+
+When a player sits, PandaSit spawns an invisible armor stand on the stair and puts the player on it. When the player stands up, the armor stand is removed and the player is moved to the top of the stair, facing the same way.
+
+## Install
+
+<Steps>
+<Step>
+
+Get the plugin from the [PandaSit repository](https://github.com/jackh54/PandaSit). The repository has no ready-made jar yet, so build it with Maven (`mvn package`). The jar is written to the `target` folder.
+
+</Step>
+<Step>
+
+Put the jar in your server's `plugins/` folder.
+
+</Step>
+<Step>
+
+Start the server. PandaSit creates `plugins/PandaSit/config.yml`.
+
+</Step>
+<Step>
+
+Right-click a stair block to test it.
+
+</Step>
+</Steps>
+
+## Where to go next
+
+- [Configuration](/pandasit/configuration/): the stair list and the permission setting.
+- [Commands and permissions](/pandasit/commands-and-permissions/): the one permission PandaSit uses.

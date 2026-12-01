@@ -1,0 +1,56 @@
+---
+title: VelocityShield
+description: A free VPN and proxy blocker for Velocity proxies.
+---
+
+VelocityShield checks every player who joins your Velocity proxy and keeps out VPNs, proxies, Tor and hosting ranges. It works on its own as soon as you drop it in: no account and no API key needed.
+
+By default VelocityShield uses [PandaGuard](https://guard.pandascript.dev) to decide who gets in. On first start it creates a free PandaGuard network for your server. You can claim that network later to see joins, ban players and change what is blocked from a dashboard. If you'd rather not use PandaGuard, VelocityShield has its own checks that ask public IP reputation services instead.
+
+VelocityShield is free and open source under the MIT licence.
+
+- Source code: [github.com/jackh54/VelocityShield](https://github.com/jackh54/VelocityShield)
+- Downloads: [Modrinth](https://modrinth.com/plugin/velocityshield) and [BuiltByBit](https://builtbybit.com/resources/velocityshield.66897/)
+
+## Requirements
+
+| What | Version |
+|---|---|
+| Proxy | Velocity 3.4 or newer |
+| Java | 17 or newer |
+
+### Optional plugins
+
+| Plugin | What it adds |
+|---|---|
+| [LiteBans](https://www.spigotmc.org/resources/litebans.3715/) | Bans and unbans are sent to PandaGuard, so it can spot ban evasion. |
+
+## Features
+
+- **Works with no setup.** PandaGuard is on by default and needs no key. Your network is created on first start.
+- **A dashboard when you want one.** Claim the network to see joins, ban players, change what is blocked and edit the message players see.
+- **Never locks players out.** If PandaGuard or the reputation services don't answer in time, players are let in.
+- **Built-in checks as a fallback.** Up to five IP reputation services are asked at once, and a player is only kicked when enough of them agree. Mobile carriers need a bigger majority, so phone and console players aren't kicked by mistake.
+- **Whitelist and bypass permission** for players and addresses you trust.
+- **Lookup command** that shows which service said what about an address.
+- **Optional report webhook** that sends each result to your own endpoint, for a support bot or ticket system.
+- **MiniMessage** formatting for the kick message.
+
+## Where to start
+
+<Cards>
+  <Card title="Installation" href="/velocityshield/installation/">
+    Install the jar and find your claim link.
+  </Card>
+  <Card title="PandaGuard" href="/velocityshield/pandaguard/">
+    Claim your network, use your own key, or turn PandaGuard off.
+  </Card>
+  <Card title="Built-in checks" href="/velocityshield/built-in-checks/">
+    How the reputation services vote when PandaGuard is off.
+  </Card>
+  <Card title="Configuration" href="/velocityshield/configuration/">
+    Every setting in config.yml.
+  </Card>
+</Cards>
+
+Need help? Ask in the [PandaScript Discord](https://discord.gg/CzJvE4G5cU).

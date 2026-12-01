@@ -1,0 +1,12 @@
+{
+  "title": "RTPQueue Pro",
+  "description": "Random teleport queue",
+  "root": true,
+  "pages": [
+    "index",
+    "installation",
+    "configuration",
+    "commands-and-permissions",
+    "placeholders"
+  ]
+}

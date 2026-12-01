@@ -1,0 +1,36 @@
+---
+title: Commands and permissions
+description: Every RTPQueue Pro command and permission, with defaults.
+---
+
+## Commands
+
+| Command | Aliases | Permission | What it does |
+|---|---|---|---|
+| `/rtpqueue` | `/rtpq` | `rtpqueue.queue` | Opens the queue menu. If the menu is off (`gui.enabled: false`), it joins the queue, or leaves it if you are already in. |
+| `/rtpqueuejoin` | `/rtpqj` | `rtpqueue.queue` | Joins the queue. |
+| `/rtpqueueleave` | `/rtpql` | `rtpqueue.queue` | Leaves the queue. |
+| `/rtpqreload` | | `rtpqueue.reload` | Reloads `config.yml`. |
+
+The queue commands can only be used by players. `/rtpqreload` also works from the console.
+
+<Callout type="warn">
+
+The plugin tells `/rtpqueuejoin` and `/rtpqueueleave` apart from `/rtpqueue` by the exact name you type. The short aliases `/rtpqj` and `/rtpql` therefore behave like `/rtpqueue`: they open the menu, or toggle the queue if the menu is off. Use the full names for a direct join or leave.
+
+</Callout>
+
+If you try to join while you are already in the queue, or to leave while you are not, you get a short chat message and nothing changes.
+
+### What a reload does
+
+`/rtpqreload` re-reads `config.yml`, restarts the queue and countdown timers, and checks for a new version. Players stay in the queue.
+
+## Permissions
+
+| Permission | Default | What it does |
+|---|---|---|
+| `rtpqueue.queue` | Operators | Lets a player use `/rtpqueue`, `/rtpqueuejoin` and `/rtpqueueleave`. |
+| `rtpqueue.reload` | Operators | Lets a player use `/rtpqreload`. |
+
+Grant `rtpqueue.queue` to your players with your permissions plugin, or only operators can queue. The plugin also removes a player from the queue when they leave the server.

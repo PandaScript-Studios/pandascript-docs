@@ -1,0 +1,152 @@
+---
+title: Configuration
+description: Every setting in RTPQueue Pro's config.yml, with defaults.
+---
+
+All settings are in `plugins/RTPQueuePro/config.yml`. Run `/rtpqreload` after you change it.
+
+Colour codes use `&`, for example `&a` for green.
+
+## World and area
+
+| Key | Default | What it does |
+|---|---|---|
+| `targetWorldName` | `world` | The world players are teleported in. If it is not found, the group is not teleported and a warning goes to the console. |
+| `useWorldBorder` | `true` | If `true`, the area is the world border. If `false`, the limits below are used. |
+| `minX` | `-1000` | Lowest X. Only used when `useWorldBorder` is `false`. |
+| `maxX` | `1000` | Highest X. Only used when `useWorldBorder` is `false`. |
+| `minZ` | `-1000` | Lowest Z. Only used when `useWorldBorder` is `false`. |
+| `maxZ` | `1000` | Highest Z. Only used when `useWorldBorder` is `false`. |
+
+The limits are world coordinates, not distances from the world spawn. Each minimum must be lower than its maximum.
+
+## Teleport
+
+| Key | Default | What it does |
+|---|---|---|
+| `maxTeleportAttempts` | `5` | How many times the plugin tries to find a spot where the whole group fits. After that, the players get `errorUnsafeLocation`. |
+| `groupSize` | `2` | How many players are teleported together. Values below 2 are treated as 2. |
+| `minPlayerDistance` | `2` | The least distance, in blocks, between the first player and the others. |
+| `maxPlayerDistance` | `4` | The greatest distance, in blocks, between the first player and the others. Keep it higher than `minPlayerDistance`. |
+| `dispersionPattern` | `SQUARE` | How the group is spread out. See below. |
+| `queueTimeout` | `300` | Seconds a player can wait in the queue before they are removed. `0` turns the timeout off. |
+| `minHeightCheck` | `0` | Present in the file but not used by the plugin. Changing it has no effect. |
+
+### Dispersion patterns
+
+`dispersionPattern` is not case sensitive.
+
+| Value | What it does |
+|---|---|
+| `SQUARE` | Each other player is placed a random distance away on both X and Z, in a random direction. The distances are whole blocks from `minPlayerDistance` up to one below `maxPlayerDistance`. |
+| `CIRCLE` | The other players are placed at even angles around the first player, at a random distance between the minimum and maximum. |
+| `RANDOM` | Each other player is placed at a random angle and a random distance between the minimum and maximum. |
+
+Any other value is treated as `SQUARE`.
+
+### Safe blocks
+
+```yaml title="config.yml"
+safeBlocks:
+  - "GRASS_BLOCK"
+  - "DIRT"
+```
+
+`safeBlocks` is a list of block names. The plugin looks at the highest block at a spot. The spot is safe only if that block is in the list. Players are placed on top of it. If the top block is anything else, such as water, leaves or lava, the spot is skipped.
+
+Use Bukkit block names in capitals. The default list is:
+
+`GRASS_BLOCK`, `DIRT`, `STONE`, `DEEPSLATE`, `SAND`, `RED_SAND`, `SNOW_BLOCK`, `SNOW`, `PODZOL`, `COARSE_DIRT`, `ROOTED_DIRT`, `MOSS_BLOCK`
+
+<Callout type="idea">
+
+If players often get `errorUnsafeLocation`, add the common top blocks of your world to `safeBlocks`, or raise `maxTeleportAttempts`.
+
+</Callout>
+
+## Countdown
+
+```yaml title="config.yml"
+countdown:
+  enabled: true
+  teleportCountdown: 5
+```
+
+| Key | Default | What it does |
+|---|---|---|
+| `countdown.enabled` | `true` | Turns the countdown on. |
+| `countdown.teleportCountdown` | `5` | Seconds the group waits once it is full. `0` teleports at once. |
+
+<Callout type="warn">
+
+Leave `countdown.enabled` on. With `enabled: false` and a `teleportCountdown` above 0, a full group is never teleported. To teleport instantly, keep `enabled: true` and set `teleportCountdown: 0`.
+
+</Callout>
+
+## Queue menu
+
+```yaml title="config.yml"
+gui:
+  enabled: true
+  title: "&8RTP Queue"
+  joinItem:
+    material: "EMERALD"
+    name: "&aJoin Queue"
+    lore:
+      - "&7Click to join the RTP queue"
+      - "&7You will be teleported with other players"
+  leaveItem:
+    material: "REDSTONE"
+    name: "&cLeave Queue"
+    lore:
+      - "&7Click to leave the RTP queue"
+  cooldown: 3
+```
+
+| Key | Default | What it does |
+|---|---|---|
+| `gui.enabled` | `true` | If `true`, `/rtpqueue` opens the menu. If `false`, it joins or leaves the queue directly. |
+| `gui.title` | `&8RTP Queue` | The menu title. |
+| `gui.joinItem.material` | `EMERALD` | The item shown to players who are not in the queue. Use a valid Bukkit material name. |
+| `gui.joinItem.name` | `&aJoin Queue` | The name of the join item. |
+| `gui.joinItem.lore` | Two lines, see above | The lore of the join item. |
+| `gui.leaveItem.material` | `REDSTONE` | The item shown to players who are in the queue. Use a valid Bukkit material name. |
+| `gui.leaveItem.name` | `&cLeave Queue` | The name of the leave item. |
+| `gui.leaveItem.lore` | One line, see above | The lore of the leave item. |
+| `gui.cooldown` | `3` | Seconds a player must wait between clicks in the menu. |
+
+The menu has 27 slots with one button in the middle. Clicking it joins or leaves the queue and closes the menu.
+
+## Messages
+
+| Key | Default | What it does |
+|---|---|---|
+| `use_actionbar` | `true` | If `true`, messages show on the action bar. If `false`, they go to chat. |
+| `messages.lookingForPlayer` | `&aSearching for another player to teleport with... (%inqueue%/%groupsize%)%rtpqueue_teleport_countdown_formatted%` | Shown when a player joins, and repeated every second while they wait. |
+| `messages.teleportSuccessPlayer1` | `&aSuccessfully teleported with another player!` | Sent to every player in the group after the teleport. |
+| `messages.teleportSuccessPlayer2` | `&aSuccessfully teleported with another player!` | Not used. The plugin sends `teleportSuccessPlayer1` to every player. |
+| `messages.queueJoin` | `&aYou have joined the queue. Waiting for another player...` | Not used. Joining shows `lookingForPlayer`. |
+| `messages.queueLeave` | `&cYou have left the queue.` | Sent when a player leaves the queue. |
+| `messages.queueTimeout` | `&cYou have been removed from the queue due to timeout.` | Sent when `queueTimeout` removes a player. |
+| `messages.errorUnsafeLocation` | `&cCouldn't find a safe location. Please try again.` | Sent when no safe spot is found. |
+
+### Message placeholders
+
+In any message you can use:
+
+| Placeholder | Replaced with |
+|---|---|
+| `%inqueue%` | The number of players in the queue. |
+| `%groupsize%` | The value of `groupSize`. |
+
+If PlaceholderAPI is installed, `lookingForPlayer` can also use any PlaceholderAPI placeholder. The other messages cannot. See [Placeholders](/rtpqueuepro/placeholders/).
+
+A few short messages are fixed and cannot be changed: the "no permission", "already in the queue", "not in the queue" and "players only" replies.
+
+## Config version
+
+```yaml title="config.yml"
+config-version: 2.5
+```
+
+Do not edit this line. The plugin compares it with the version it expects. If they differ, the console prints a warning with steps to regenerate the file. See [Installation](/rtpqueuepro/installation/).

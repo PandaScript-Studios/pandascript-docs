@@ -1,0 +1,80 @@
+---
+title: Troubleshooting
+description: Fixes for the problems the plugin and the service report, from setup to updates.
+---
+
+## Start with /pandaguard status
+
+```
+/pandaguard status
+```
+
+It shows whether the plugin is connected, the mode, anti-bot and verification state, check speed, the circuit breaker and the update state. See [Commands and permissions](/pandaguard/commands-and-permissions/#what-pandaguard-status-shows) for every line.
+
+## Setup problems
+
+| You see | What to do |
+|---|---|
+| `PandaGuard isn't set up yet. Put a server key in config.yml.` | Set `api-key` to a `pgs_` server key from **API keys** in the dashboard, then run `/pandaguard reload`. |
+| `config.yml has a problem: ... PandaGuard is off until it's fixed.` | The file has a YAML error. The message names the line. Fix it and run `/pandaguard reload`. |
+| `Connected no (server key not accepted)` | The key is wrong or revoked (`401`, `invalid_key`). Create a new server key and set it. |
+| `Couldn't reach PandaGuard. Try again in a minute.` (from `/shield`) | The plugin could not reach the service. Check the server's outbound connection to `guard.pandascript.dev`. |
+| `This server is behind a proxy. Install PandaGuard on the proxy instead...` | A Paper server behind a proxy turns its checks off. Install the plugin on the proxy. |
+| The plugin is installed on a Paper 1.16.5 or 1.17.1 server and does not start | Add the startup flag `-DPaper.IgnoreJavaVersion=true`. PandaGuard needs Java 21. |
+
+## Players are let in without a check
+
+PandaGuard fails open. A player is let in without a check when PandaGuard is slow (over `timeout-ms`), unreachable, or answers with a 5xx. The status line `Since start` counts logins `let in without an answer`.
+
+When PandaGuard keeps failing, the circuit breaker opens and logins are let in without a check for a short time. `/pandaguard status` shows `open` and the seconds left. It then tests with one login and closes when PandaGuard is back.
+
+A `degraded` reason means a check step didn't answer in time. A `quota_exceeded` reason means the network is over its daily player limit or its plan has ended. See [Dashboard](/pandaguard/dashboard/#allow-reasons).
+
+## Every player looks like the same address
+
+Checks return a `private_address` signal, or the `BOGON` flag. The proxy is passing a private address, so no check can be accurate. Make sure the real player address reaches the proxy: use PROXY protocol or your anti-DDoS vendor's plugin. See [Plugin installation](/pandaguard/plugin-installation/#behind-anti-ddos-proxies).
+
+For Bedrock players through Geyser, see [Real addresses](/pandaguard/bedrock-players/#real-addresses). A `geyser_address` signal means several accounts share Geyser's address.
+
+## Anti-bot is not doing anything
+
+- A `config.yml` written before anti-bot existed has no `anti-bot` section, so it is off. Add the section from [Plugin configuration](/pandaguard/plugin-configuration/#anti-bot).
+- In `log` mode, or in `shadow` mode, it only says what it would do.
+- For `warm-up-seconds` after the server starts there is no attack mode or limit.
+- Private addresses and Bedrock players are never limited.
+
+## Real players are turned away
+
+- Players who joined recently are never turned away by anti-bot. A player who is refused during a flood is asked to try again in a few seconds.
+- If `require-domain` is on, players who join by a raw IP or another domain are refused. Turn it off, or add the domains to `domains`.
+- A player on a VPN they need can use a [VPN Pass](/pandaguard/account-shield-and-vpn-pass/#vpn-pass), or you can add them to the allow list.
+- To see what a policy would do before it affects anyone, put the network in `monitor` mode and look at `wouldDeny`.
+
+## Verification
+
+| You see | What to do |
+|---|---|
+| `verification.mode is set but verification.server is empty, so verification is off.` | Set `verification.server` to the backend's name in `velocity.toml`. |
+| `verification.serve is on, but the verification server can't be a Folia server yet.` | Use Paper or Spigot for the verification server. |
+| `verification.serve is on, but this server can't be the verification server (it needs 1.13 or newer)` | Use a 1.13 or newer backend. |
+| Nothing happens on BungeeCord | BungeeCord has no verification. Use Velocity. |
+
+## LiteBans
+
+- `LiteBans sync` in `/pandaguard status` says `not installed` when the plugin did not find LiteBans on that server.
+- `LiteBans ban import failed, will retry on next start` means the first import did not finish. It is tried again at the next start.
+
+## Updates
+
+| You see | What to do |
+|---|---|
+| `downloaded, applies on next restart` | The update changes the part the server loaded. Restart when it suits you. |
+| A downloaded jar waits in `plugins/PandaGuard/update/` and the console says which file to replace | On Windows a running jar can't be replaced. Stop the server and replace the file named in the console. |
+| `... is waiting in ... but this start didn't load it` | On Paper, check that the server's update folder is turned on (`settings.update-folder` in `bukkit.yml`). |
+| `PandaGuard's update check failed` or `couldn't download` | Nothing was changed. It tries again later, or run `/pandaguard update`. |
+| `PandaGuard refused ...` | The file did not pass the signature, size or checksum check. Nothing was changed. |
+| `PandaGuard could not start its engine ... Reinstall the PandaGuard jar.` | Nothing is checked and everyone is let in. Reinstall the jar. |
+
+## Webhooks
+
+An endpoint that has failed for a day (10 failures in a row, or over 90% of a day's attempts) is turned off and marked in the dashboard. Fix the endpoint, then turn it back on there. Make sure it answers with a 2xx within 3 seconds and does not redirect. See [Alerts and webhooks](/pandaguard/alerts-and-webhooks/#the-request).

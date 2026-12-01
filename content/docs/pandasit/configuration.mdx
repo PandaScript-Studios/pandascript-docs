@@ -1,0 +1,42 @@
+---
+title: Configuration
+description: Every setting in PandaSit's config.yml.
+---
+
+PandaSit has one settings file, `plugins/PandaSit/config.yml`. It has no reload command. Restart the server after you change it.
+
+## Settings
+
+| Key | Default | What it does |
+|---|---|---|
+| `allowed-stairs` | A list of vanilla stairs (see below) | The blocks players can sit on. |
+| `require-permission` | `false` | If `true`, only players with the permission below can sit. |
+| `sit-permission` | `pandasit.use` | The permission checked when `require-permission` is `true`. |
+
+## Allowed stairs
+
+`allowed-stairs` is a list of block names. For example:
+
+```yaml title="config.yml"
+allowed-stairs:
+  - OAK_STAIRS
+  - STONE_BRICK_STAIRS
+  - QUARTZ_STAIRS
+```
+
+Rules for the list:
+
+- Names are not case sensitive.
+- Every name must end in `_STAIRS`. Other blocks are ignored.
+- Names that are not a block on your server version are ignored without a warning. Check the spelling if a stair does not work.
+
+The default list holds the wooden, stone, brick, nether, quartz, sandstone, prismarine, deepslate, blackstone, mud brick and copper stairs. Waxed copper stairs are included. Stairs added in newer Minecraft versions are only included if they are in the list, so add them yourself.
+
+## Require a permission
+
+```yaml title="config.yml"
+require-permission: true
+sit-permission: pandasit.use
+```
+
+With `require-permission: true`, a player without the permission clicks the stair as normal and does not sit. You can set `sit-permission` to any permission name, for example one your permissions plugin already uses for a rank.

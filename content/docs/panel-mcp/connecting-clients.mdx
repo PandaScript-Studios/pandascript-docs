@@ -1,0 +1,71 @@
+---
+title: Connecting clients
+description: Add your panel's MCP server to Claude, ChatGPT, Cursor, VS Code and other clients, and manage the connections.
+---
+
+Your MCP server URL is your panel address plus `/mcp`:
+
+```text
+https://panel.example.com/mcp
+```
+
+Replace `panel.example.com` with your own panel address.
+
+## Add the server
+
+| Client | Where to add it |
+|---|---|
+| **Claude** (claude.ai, Desktop, mobile) | Settings, then Connectors, then *Add custom connector*. Paste the URL. |
+| **Claude Code** | Run the command below. |
+| **ChatGPT** | Settings, then Connectors (developer mode). Add a custom connector with the URL. |
+| **Cursor** | Add the JSON below to `~/.cursor/mcp.json`. |
+| **VS Code** | Command palette, then *MCP: Add Server*, then HTTP. Paste the URL. |
+| **Anything else** | Any client that supports remote MCP servers with OAuth. |
+
+Claude Code:
+
+```bash
+claude mcp add --transport http panel https://panel.example.com/mcp
+```
+
+Cursor:
+
+```json
+{"mcpServers": {"panel": {"url": "https://panel.example.com/mcp"}}}
+```
+
+## Approve the connection
+
+<Steps>
+<Step>
+
+The client opens your panel. Sign in if you aren't already. Password, 2FA and passkeys all work.
+
+</Step>
+<Step>
+
+Check the address the consent page says you will be sent back to. Client names are chosen by the client, so this address is the part to trust.
+
+</Step>
+<Step>
+
+Tick the scopes you want to give the client and approve. See [Tools and scopes](/panel-mcp/tools-and-scopes/) for what each scope allows.
+
+</Step>
+</Steps>
+
+You also get an email about the new connection.
+
+## Manage connections
+
+Go to **Account**, then **Connected Apps**. Each app is listed with its access and when it was last used. Remove an app and its tokens stop working at once.
+
+## Scopes added later
+
+The Manage scope was added in version 1.1. A connection approved before that does not have it. Remove the app under Connected Apps and connect again, then tick the box.
+
+## What the assistant is told
+
+Every client receives short instructions when it connects. They tell the assistant to read before changing, to confirm before restarts, restores, deletes and reinstalls, to suggest a backup before big changes, to never run a plugin's reload command, and to never echo secrets.
+
+You can add your own rules. See [Configuration](/panel-mcp/configuration/#extra-instructions).
