@@ -3,40 +3,42 @@ title: PandaSit
 description: A small plugin that lets players sit on stair blocks.
 ---
 
-PandaSit lets players sit on stair blocks. A player right-clicks a stair and sits on it. They stand up by sneaking or moving.
+PandaSit lets players sit on stairs. A player right-clicks a stair with an empty hand to sit, and sneaks to stand up.
 
 PandaSit is free and open source under the MIT licence.
 
+- Download: [BuiltByBit](https://builtbybit.com/resources/pandasit.87993/)
 - Source code: [github.com/jackh54/PandaSit](https://github.com/jackh54/PandaSit)
 
 ## Requirements
 
 | What | Version |
 |---|---|
-| Server | Paper |
-| Minecraft | 1.20 or newer (the plugin sets `api-version: 1.20` and is built against the Paper 1.21 API) |
-| Java | 17 or newer |
+| Server | Paper, Purpur or Folia |
+| Minecraft | 1.21 or newer (tested on 1.21.11) |
+| Java | 21 or newer |
 
 PandaSit has no dependencies and no commands.
 
 ## Features
 
-- **Right-click to sit** on any stair block in your list.
-- **One player per stair.** A stair that someone is sitting on cannot be used by a second player.
-- **Stand up** by sneaking, moving to another block, or by the stair being broken. Leaving the server also stands the player up.
-- **Stair list in config.** Choose which stairs can be sat on. The default list covers the vanilla stairs.
+- **Right-click to sit** on any stair in your list. The default list has every stair in Minecraft 1.21.11.
+- **Building still works.** Clicking a stair while holding an item, or while sneaking, is a normal click.
+- **One player per stair.** A second player can't sit on a stair that's taken.
+- **Respects protection plugins.** If a claim or region stops a player from using a stair, they can't sit on it.
+- **Stand up** by sneaking. Breaking the stair, teleporting, dying or leaving the server also stands the player up.
 - **Optional permission.** Turn on `require-permission` to limit sitting to players who have a permission.
 
 ## How it works
 
-When a player sits, PandaSit spawns an invisible armor stand on the stair and puts the player on it. When the player stands up, the armor stand is removed and the player is moved to the top of the stair, facing the same way.
+When a player sits, PandaSit spawns an invisible marker armor stand on the stair and puts the player on it. When the player stands up, the armor stand is removed and the player is moved to the top of the stair, facing the same way. The armor stand is never saved to the world, so a crash or restart can't leave one behind.
 
 ## Install
 
 <Steps>
 <Step>
 
-Get the plugin from the [PandaSit repository](https://github.com/jackh54/PandaSit). The repository has no ready-made jar yet, so build it with Maven (`mvn package`). The jar is written to the `target` folder.
+Download PandaSit from [BuiltByBit](https://builtbybit.com/resources/pandasit.87993/).
 
 </Step>
 <Step>
@@ -51,12 +53,16 @@ Start the server. PandaSit creates `plugins/PandaSit/config.yml`.
 </Step>
 <Step>
 
-Right-click a stair block to test it.
+Right-click the bottom half of a stair with an empty hand to test it.
 
 </Step>
 </Steps>
 
+### Updating from 1.0
+
+Replace the jar and restart. Your `config.yml` keeps working. To get the stairs added since 1.0 (tuff, pale oak and resin brick), add them to `allowed-stairs`, or delete `config.yml` so PandaSit writes a new one.
+
 ## Where to go next
 
 - [Configuration](/pandasit/configuration/): the stair list and the permission setting.
-- [Commands and permissions](/pandasit/commands-and-permissions/): the one permission PandaSit uses.
+- [Commands and permissions](/pandasit/commands-and-permissions/): how players sit and the one permission PandaSit uses.

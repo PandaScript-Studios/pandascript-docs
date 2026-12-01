@@ -23,9 +23,11 @@ These need a player.
 | Placeholder | Returns |
 |---|---|
 | `%rtpqueue_queued%` | `Yes` if the player is in the queue, `No` if not. |
-| `%rtpqueue_position%` | The player's position in the queue, or `0` if they are not queued. The order is not always the order players joined. |
-| `%rtpqueue_timeleft%` | Time before `queueTimeout` removes the player, for example `45s` or `4m 30s`. `0` if they are not queued, `N/A` if `queueTimeout` is `0`. |
+| `%rtpqueue_position%` | The player's position in the queue, in the order players joined, or `0` if they are not queued. |
+| `%rtpqueue_timeleft%` | Seconds before `queueTimeout` removes the player, as a number. `0` if they are not queued, `N/A` if `queueTimeout` is `0`. |
 | `%rtpqueue_time%` | The same as `timeleft`. |
+| `%rtpqueue_timeleft_formatted%` | The same time written out, for example `45s` or `4m 30s`. `0s` if they are not queued, `N/A` if `queueTimeout` is `0`. |
+| `%rtpqueue_time_formatted%` | The same as `timeleft_formatted`. |
 | `%rtpqueue_teleport_countdown%` | Seconds left before the group is teleported, as a number. Empty if the player is not queued, the countdown has not started, or `teleportCountdown` is `0`. |
 | `%rtpqueue_tp_countdown%` | The same as `teleport_countdown`. |
 | `%rtpqueue_teleport_countdown_formatted%` | ` - Teleporting in 5s` with colour codes, or empty when there is no countdown. Made to be added to the end of a message. |

@@ -27,10 +27,10 @@ The limits are world coordinates, not distances from the world spawn. Each minim
 | `maxTeleportAttempts` | `5` | How many times the plugin tries to find a spot where the whole group fits. After that, the players get `errorUnsafeLocation`. |
 | `groupSize` | `2` | How many players are teleported together. Values below 2 are treated as 2. |
 | `minPlayerDistance` | `2` | The least distance, in blocks, between the first player and the others. |
-| `maxPlayerDistance` | `4` | The greatest distance, in blocks, between the first player and the others. Keep it higher than `minPlayerDistance`. |
+| `maxPlayerDistance` | `4` | The greatest distance, in blocks, between the first player and the others. If it is lower than `minPlayerDistance`, `minPlayerDistance` is used. |
 | `dispersionPattern` | `SQUARE` | How the group is spread out. See below. |
 | `queueTimeout` | `300` | Seconds a player can wait in the queue before they are removed. `0` turns the timeout off. |
-| `minHeightCheck` | `0` | Present in the file but not used by the plugin. Changing it has no effect. |
+| `minHeightCheck` | `0` | The lowest Y a landing spot can be at. Spots whose top block is below it are skipped. |
 
 ### Dispersion patterns
 
@@ -38,7 +38,7 @@ The limits are world coordinates, not distances from the world spawn. Each minim
 
 | Value | What it does |
 |---|---|
-| `SQUARE` | Each other player is placed a random distance away on both X and Z, in a random direction. The distances are whole blocks from `minPlayerDistance` up to one below `maxPlayerDistance`. |
+| `SQUARE` | Each other player is placed a random distance away on both X and Z, in a random direction. The distances are whole blocks from `minPlayerDistance` to `maxPlayerDistance`. |
 | `CIRCLE` | The other players are placed at even angles around the first player, at a random distance between the minimum and maximum. |
 | `RANDOM` | Each other player is placed at a random angle and a random distance between the minimum and maximum. |
 
@@ -52,7 +52,9 @@ safeBlocks:
   - "DIRT"
 ```
 
-`safeBlocks` is a list of block names. The plugin looks at the highest block at a spot. The spot is safe only if that block is in the list. Players are placed on top of it. If the top block is anything else, such as water, leaves or lava, the spot is skipped.
+`safeBlocks` is a list of block names. The plugin looks at the highest block at a spot. The spot is safe only if that block is in the list, it is at or above `minHeightCheck`, and it is inside the world border. Players are placed on top of it. If the top block is anything else, such as water, leaves or lava, the spot is skipped.
+
+The world needs an open sky. In the Nether the highest block is the bedrock roof, so no spot is ever found there.
 
 Use Bukkit block names in capitals. The default list is:
 
@@ -74,14 +76,10 @@ countdown:
 
 | Key | Default | What it does |
 |---|---|---|
-| `countdown.enabled` | `true` | Turns the countdown on. |
+| `countdown.enabled` | `true` | Turns the countdown on. If `false`, a full group is teleported at once. |
 | `countdown.teleportCountdown` | `5` | Seconds the group waits once it is full. `0` teleports at once. |
 
-<Callout type="warn">
-
-Leave `countdown.enabled` on. With `enabled: false` and a `teleportCountdown` above 0, a full group is never teleported. To teleport instantly, keep `enabled: true` and set `teleportCountdown: 0`.
-
-</Callout>
+If a player in the group leaves during the countdown, the next player in the queue takes their place and the group waits a full countdown for them.
 
 ## Queue menu
 
@@ -107,10 +105,10 @@ gui:
 |---|---|---|
 | `gui.enabled` | `true` | If `true`, `/rtpqueue` opens the menu. If `false`, it joins or leaves the queue directly. |
 | `gui.title` | `&8RTP Queue` | The menu title. |
-| `gui.joinItem.material` | `EMERALD` | The item shown to players who are not in the queue. Use a valid Bukkit material name. |
+| `gui.joinItem.material` | `EMERALD` | The item shown to players who are not in the queue. If the name isn't a valid item, the console shows a warning and `EMERALD` is used. |
 | `gui.joinItem.name` | `&aJoin Queue` | The name of the join item. |
 | `gui.joinItem.lore` | Two lines, see above | The lore of the join item. |
-| `gui.leaveItem.material` | `REDSTONE` | The item shown to players who are in the queue. Use a valid Bukkit material name. |
+| `gui.leaveItem.material` | `REDSTONE` | The item shown to players who are in the queue. If the name isn't a valid item, the console shows a warning and `REDSTONE` is used. |
 | `gui.leaveItem.name` | `&cLeave Queue` | The name of the leave item. |
 | `gui.leaveItem.lore` | One line, see above | The lore of the leave item. |
 | `gui.cooldown` | `3` | Seconds a player must wait between clicks in the menu. |
@@ -123,8 +121,8 @@ The menu has 27 slots with one button in the middle. Clicking it joins or leaves
 |---|---|---|
 | `use_actionbar` | `true` | If `true`, messages show on the action bar. If `false`, they go to chat. |
 | `messages.lookingForPlayer` | `&aSearching for another player to teleport with... (%inqueue%/%groupsize%)%rtpqueue_teleport_countdown_formatted%` | Shown when a player joins, and repeated every second while they wait. |
-| `messages.teleportSuccessPlayer1` | `&aSuccessfully teleported with another player!` | Sent to every player in the group after the teleport. |
-| `messages.teleportSuccessPlayer2` | `&aSuccessfully teleported with another player!` | Not used. The plugin sends `teleportSuccessPlayer1` to every player. |
+| `messages.teleportSuccessPlayer1` | `&aSuccessfully teleported with another player!` | Sent after the teleport to the first player in the group. |
+| `messages.teleportSuccessPlayer2` | `&aSuccessfully teleported with another player!` | Sent after the teleport to the other players in the group. |
 | `messages.queueJoin` | `&aYou have joined the queue. Waiting for another player...` | Not used. Joining shows `lookingForPlayer`. |
 | `messages.queueLeave` | `&cYou have left the queue.` | Sent when a player leaves the queue. |
 | `messages.queueTimeout` | `&cYou have been removed from the queue due to timeout.` | Sent when `queueTimeout` removes a player. |
@@ -149,4 +147,4 @@ A few short messages are fixed and cannot be changed: the "no permission", "alre
 config-version: 2.5
 ```
 
-Do not edit this line. The plugin compares it with the version it expects. If they differ, the console prints a warning with steps to regenerate the file. See [Installation](/rtpqueuepro/installation/).
+Do not edit this line. The plugin compares it with the version it expects. If they differ, the console prints a warning with steps to regenerate the file. RTPQueue Pro 2.6 still uses config version 2.5, so a 2.5 config needs no changes. See [Installation](/rtpqueuepro/installation/).

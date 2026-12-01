@@ -14,23 +14,17 @@ description: Every RTPQueue Pro command and permission, with defaults.
 
 The queue commands can only be used by players. `/rtpqreload` also works from the console.
 
-<Callout type="warn">
-
-The plugin tells `/rtpqueuejoin` and `/rtpqueueleave` apart from `/rtpqueue` by the exact name you type. The short aliases `/rtpqj` and `/rtpql` therefore behave like `/rtpqueue`: they open the menu, or toggle the queue if the menu is off. Use the full names for a direct join or leave.
-
-</Callout>
-
 If you try to join while you are already in the queue, or to leave while you are not, you get a short chat message and nothing changes.
 
 ### What a reload does
 
-`/rtpqreload` re-reads `config.yml`, restarts the queue and countdown timers, and checks for a new version. Players stay in the queue.
+`/rtpqreload` re-reads `config.yml` and checks for a new version. Players stay in the queue, and the new settings apply from the next second.
 
 ## Permissions
 
 | Permission | Default | What it does |
 |---|---|---|
-| `rtpqueue.queue` | Operators | Lets a player use `/rtpqueue`, `/rtpqueuejoin` and `/rtpqueueleave`. |
+| `rtpqueue.queue` | Everyone | Lets a player use `/rtpqueue`, `/rtpqueuejoin` and `/rtpqueueleave`. |
 | `rtpqueue.reload` | Operators | Lets a player use `/rtpqreload`. |
 
-Grant `rtpqueue.queue` to your players with your permissions plugin, or only operators can queue. The plugin also removes a player from the queue when they leave the server.
+Before 2.6, `rtpqueue.queue` was for operators only. To limit the queue to some ranks, set it to `false` for your default group and `true` for those ranks. The plugin also removes a player from the queue when they leave the server.

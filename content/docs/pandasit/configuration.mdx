@@ -9,7 +9,7 @@ PandaSit has one settings file, `plugins/PandaSit/config.yml`. It has no reload 
 
 | Key | Default | What it does |
 |---|---|---|
-| `allowed-stairs` | A list of vanilla stairs (see below) | The blocks players can sit on. |
+| `allowed-stairs` | Every stair in Minecraft 1.21.11 | The blocks players can sit on. |
 | `require-permission` | `false` | If `true`, only players with the permission below can sit. |
 | `sit-permission` | `pandasit.use` | The permission checked when `require-permission` is `true`. |
 
@@ -28,9 +28,9 @@ Rules for the list:
 
 - Names are not case sensitive.
 - Every name must end in `_STAIRS`. Other blocks are ignored.
-- Names that are not a block on your server version are ignored without a warning. Check the spelling if a stair does not work.
+- Names that are not a stair on your server version are skipped, and the console shows a warning naming each one at startup.
 
-The default list holds the wooden, stone, brick, nether, quartz, sandstone, prismarine, deepslate, blackstone, mud brick and copper stairs. Waxed copper stairs are included. Stairs added in newer Minecraft versions are only included if they are in the list, so add them yourself.
+The default list has all 58 stairs in Minecraft 1.21.11, including tuff, pale oak and resin brick. On an older 1.21 server, the stairs it doesn't have yet are skipped with a warning; remove them from the list to silence it. Stairs added in later Minecraft versions are only included if you add them.
 
 ## Require a permission
 

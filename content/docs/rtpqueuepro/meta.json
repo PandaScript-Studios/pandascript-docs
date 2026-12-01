@@ -2,6 +2,7 @@
   "title": "RTPQueue Pro",
   "description": "Random teleport queue",
   "root": true,
+  "icon": "rtpqueuepro",
   "pages": [
     "index",
     "installation",

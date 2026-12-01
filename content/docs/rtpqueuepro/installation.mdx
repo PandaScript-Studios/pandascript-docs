@@ -28,7 +28,7 @@ Start the server.
 </Step>
 </Steps>
 
-On first start RTPQueue Pro creates `plugins/RTPQueuePro/config.yml`. The console shows `RTPQueuePro enabled successfully!`. If PlaceholderAPI is installed, it also shows `PlaceholderAPI expansion registered!`.
+On first start RTPQueue Pro creates `plugins/RTPQueuePro/config.yml`. The console shows `Enabling RTPQueuePro`. If PlaceholderAPI is installed, it also shows `PlaceholderAPI expansion registered!`.
 
 ## 2. Set the target world
 
@@ -42,10 +42,11 @@ The name must match a loaded world exactly. If it does not, the plugin writes `T
 
 ## 3. Give players access
 
-Players need the `rtpqueue.queue` permission to use the queue. The plugin does not give it to players by default, so only operators have it until you grant it with your permissions plugin.
+Every player can use the queue: the `rtpqueue.queue` permission is given to everyone by default. To limit it to some ranks, take it away from the default group and give it to those ranks:
 
 ```
-/lp group default permission set rtpqueue.queue true
+/lp group default permission set rtpqueue.queue false
+/lp group vip permission set rtpqueue.queue true
 ```
 
 The example uses LuckPerms. Use the same permission in any other permissions plugin.

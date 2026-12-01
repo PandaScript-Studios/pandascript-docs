@@ -5,19 +5,24 @@ description: PandaSit has no commands and one optional permission.
 
 ## Commands
 
-PandaSit has no commands. Players sit by right-clicking a stair block.
+PandaSit has no commands. Players sit by right-clicking a stair block with an empty hand.
 
 ## How players sit and stand
 
 | Action | Result |
 |---|---|
-| Right-click an allowed stair | You sit on it. |
-| Sneak | You stand up. |
-| Move to a different block | You stand up. |
+| Right-click an allowed stair with an empty hand | You sit on it. |
+| Sneak | You stand up, on top of the stair. |
 | The stair is broken | The player on it stands up. |
-| Leave the server | You stand up. |
+| Teleport, die or leave the server | You stand up. |
 
-Right-clicking a stair does nothing if you are already sitting, or if another player is sitting on that stair.
+Right-clicking a stair is a normal click, and you don't sit, when:
+
+- you are holding an item or sneaking (so you can still place blocks against stairs),
+- you are already sitting, riding something, flying or gliding,
+- another player is sitting on that stair,
+- the stair is upside down, or there is a solid block on top of it,
+- a protection plugin (a claim or region) stops you from using that block.
 
 ## Permission
 

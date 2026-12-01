@@ -2,9 +2,6 @@
   "title": "PandaSit",
   "description": "Sit on stairs",
   "root": true,
-  "pages": [
-    "index",
-    "configuration",
-    "commands-and-permissions"
-  ]
+  "icon": "pandasit",
+  "pages": ["index", "configuration", "commands-and-permissions"]
 }
