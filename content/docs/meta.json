@@ -1,6 +1,7 @@
 {
   "pages": [
     "index",
+    "ai-agents",
     "voicesentinel",
     "pandaguard",
     "velocityshield",

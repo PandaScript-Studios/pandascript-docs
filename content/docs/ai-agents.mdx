@@ -1,0 +1,58 @@
+---
+title: For AI agents
+description: Connect an AI assistant to these docs with the MCP server, or point it at the Markdown files.
+---
+
+These docs are built to be read by AI assistants as well as people. Connect your assistant to the docs and it can look up config keys, commands and setup steps for any PandaScript product while it helps you.
+
+## MCP server
+
+The docs have a public [MCP](https://modelcontextprotocol.io) server. It needs no account or key.
+
+```text
+https://docs.pandascript.dev/mcp
+```
+
+| Client | Where to add it |
+|---|---|
+| **Claude** (claude.ai, Desktop, mobile) | Settings, then Connectors, then *Add custom connector*. Paste the URL. |
+| **Claude Code** | Run the command below. |
+| **ChatGPT** | Settings, then Connectors (developer mode). Add a custom connector with the URL. |
+| **Cursor** | Add the JSON below to `~/.cursor/mcp.json`. |
+| **VS Code** | Command palette, then *MCP: Add Server*, then HTTP. Paste the URL. |
+| **Anything else** | Any client that supports remote MCP servers over HTTP. |
+
+Claude Code:
+
+```bash
+claude mcp add --transport http pandascript-docs https://docs.pandascript.dev/mcp
+```
+
+Cursor:
+
+```json
+{"mcpServers": {"pandascript-docs": {"url": "https://docs.pandascript.dev/mcp"}}}
+```
+
+### Tools
+
+| Tool | What it does |
+|---|---|
+| `search_docs` | Searches every page, or one product's pages, and returns the best matches with their URL and the most relevant section. |
+| `get_page` | Returns one page in full as Markdown. Takes a path such as `/pandaguard/plugin-configuration/` or the full URL. |
+| `list_docs` | Lists every page with a one-line description, grouped by product. |
+
+Every tool is read-only. To search one product, pass its URL name as `product`: `voicesentinel`, `pandaguard`, `velocityshield`, `pandaduels`, `rtpqueuepro`, `pandasit`, `panel-mcp` or `panel-passkeys`.
+
+## Markdown files
+
+If your assistant can read web pages but doesn't support MCP, give it these files instead. They follow the [llms.txt](https://llmstxt.org) convention.
+
+| File | What it holds |
+|---|---|
+| [`/llms.txt`](/llms.txt) | An index of every page, with a link to each page's Markdown. |
+| [`/llms-full.txt`](/llms-full.txt) | Every page in one file. Large, so better for assistants with a big context. |
+| `/llms.mdx/<product>/llms-full.txt` | Every page of one product, for example [`/llms.mdx/pandaduels/llms-full.txt`](/llms.mdx/pandaduels/llms-full.txt). |
+| `/llms.mdx/<page>.md` | One page, for example [`/llms.mdx/velocityshield/configuration.md`](/llms.mdx/velocityshield/configuration.md). |
+
+For example, you can tell your assistant: *"Read https://docs.pandascript.dev/llms.txt, then help me set up PandaGuard on my Velocity proxy."*

@@ -7,6 +7,8 @@ Source for [docs.pandascript.dev](https://docs.pandascript.dev): setup guides an
 - `content/docs/<product>/`: one folder per product. Its `meta.json` has `"root": true`, which makes it a tab in the sidebar's product switcher, and lists the page order.
 - `content/docs/index.mdx`: the home page with a card per product.
 - `app/global.css`: colours. `lib/layout.shared.tsx`: logo and header links.
+- `worker/index.ts`: the MCP server at `/mcp` (search, read and list pages). It reads `/mcp-pages.json`, which the build writes from every page. `wrangler.jsonc` sends only `/mcp` to the Worker, so every other path is served straight from the static files.
+- `/llms.txt`, `/llms-full.txt` and `/llms.mdx/...`: Markdown copies of the pages for AI assistants (`app/llms*`). See `content/docs/ai-agents.mdx`.
 - MDX components available in every page without imports: `Callout`, `Cards`/`Card`, `Steps`/`Step`, `Tabs`/`Tab`.
 
 ## Adding a product
