@@ -43,10 +43,42 @@ export const source = loader({
   plugins: [productIcons],
 });
 
+const calloutLabels: Record<string, string> = { warn: 'Warning', error: 'Danger', idea: 'Tip', success: 'Tip' };
+
+// The processed MDX still has heading anchors ("## Setup [#setup]") and component tags. Agents read plain
+// Markdown better, so turn those into Markdown. Code blocks are left exactly as written.
+function toPlainMarkdown(markdown: string): string {
+  return markdown
+    .split(/(^[ \t]*```[\s\S]*?^[ \t]*```)/m)
+    .map((part, index) => {
+      // split() puts the captured code blocks at the odd indexes.
+      if (index % 2 === 1) return part;
+      return part
+        .replace(/^(#{1,6} .+?) \[#[^\]\s]+\]$/gm, '$1')
+        .replace(/<Card\b([^>]*)>\s*([\s\S]*?)\s*<\/Card>/g, (_match, attributes: string, body: string) => {
+          const title = /title="([^"]*)"/.exec(attributes)?.[1] ?? '';
+          const href = /href="([^"]*)"/.exec(attributes)?.[1];
+          const link = href ? `[${title}](${href})` : title;
+          return body ? `- ${link}: ${body.replace(/\s*\n\s*/g, ' ')}` : `- ${link}`;
+        })
+        .replace(/<Callout\b([^>]*)>/g, (_match, attributes: string) => {
+          const type = /type="([^"]*)"/.exec(attributes)?.[1] ?? '';
+          const title = /title="([^"]*)"/.exec(attributes)?.[1];
+          return `**${title ?? calloutLabels[type] ?? 'Note'}:**`;
+        })
+        .replace(/<Tab value="([^"]*)">/g, '**$1**')
+        .replace(/^[ \t]*<\/?(Cards|Steps|Step|Tabs|Tab|Callout)\b[^>]*>[ \t]*$/gm, '')
+        // A label joins the callout's first line only when that line is plain text, not a list, table or code.
+        .replace(/^(\*\*[^*\n]+:\*\*)\n+(?=[^\s\-*+|>`#\d])/gm, '$1 ')
+        .replace(/\n{3,}/g, '\n\n');
+    })
+    .join('');
+}
+
 export const docsLlms = llms(source, {
   renderPage: async (page) => `# ${page.data.title} (${page.url})
 
-${await page.data.getText('processed')}`,
+${toPlainMarkdown(await page.data.getText('processed'))}`,
   // link to the files under `/llms.mdx`
   renderUrl: (item) => (/^\/.*\.(md|txt)$/.test(item.url) ? `/llms.mdx${item.url}` : item.url),
 });
