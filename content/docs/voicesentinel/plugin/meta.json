@@ -4,6 +4,7 @@
   "pages": [
     "installation",
     "getting-your-license-key",
+    "config-builder",
     "on-server-mode",
     "configuration",
     "moderation-and-escalation",

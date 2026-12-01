@@ -7,7 +7,9 @@
     "build": "next build",
     "types:check": "next typegen && tsc --noEmit",
     "lint": "biome check",
-    "deploy": "npm run types:check && next build && wrangler deploy"
+    "deploy": "npm run types:check && next build && wrangler deploy",
+    "test": "node --test scripts/*.test.mjs",
+    "sync:vs-defaults": "node scripts/sync-voicesentinel-defaults.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",

@@ -75,6 +75,8 @@ Use the VoiceSentinel Processor egg so the panel runs the processor for you. Ful
 
 ## After install
 
+The [config builder](/voicesentinel/processor/config-builder/) builds `config.json` for your machine, player count and languages.
+
 - **Self-hosted (plugin CUSTOM mode):** Set **`server.server_key`** in **`config.json`** and the **same** value as **`server_key`** in the plugin’s **`config.yml`** (16–256 alphanumeric). Mismatch → auth failure in processor logs.  
 - **PUBLIC pool:** The Minecraft plugin uses **`processor_connection_mode: PUBLIC`**; you do **not** point it at your own **`config.json`** — follow license / pool setup instead.  
 - Open the processor port on the firewall if the game server is remote.  

@@ -67,7 +67,7 @@ function toPlainMarkdown(markdown: string): string {
           return `**${title ?? calloutLabels[type] ?? 'Note'}:**`;
         })
         .replace(/<Tab value="([^"]*)">/g, '**$1**')
-        .replace(/^[ \t]*<\/?(Cards|Steps|Step|Tabs|Tab|Callout)\b[^>]*>[ \t]*$/gm, '')
+        .replace(/^[ \t]*<\/?(Cards|Steps|Step|Tabs|Tab|Callout|ConfigBuilder|ProcessorBuilder)\b[^>]*>[ \t]*$/gm, '')
         // A label joins the callout's first line only when that line is plain text, not a list, table or code.
         .replace(/^(\*\*[^*\n]+:\*\*)\n+(?=[^\s\-*+|>`#\d])/gm, '$1 ')
         .replace(/\n{3,}/g, '\n\n');

@@ -3,6 +3,7 @@
   "defaultOpen": true,
   "pages": [
     "installation",
+    "config-builder",
     "configuration",
     "huggingface-models",
     "running-the-processor",
