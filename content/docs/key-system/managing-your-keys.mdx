@@ -1,0 +1,42 @@
+---
+title: Managing your keys
+description: Copy a key, see where it runs, free up IP slots, reset bindings and delete a key.
+---
+
+Your dashboard at [key.pandascript.dev](https://key.pandascript.dev) shows one card per key.
+
+## What a key card shows
+
+| Field | What it means |
+|---|---|
+| Status | **Active**, **Expired** or **Inactive**. Only an active key works. |
+| Key | The full key, with a **Copy** button. |
+| Created | When you claimed it. |
+| Expires | **Never** for normal keys. |
+| Last validated | The last time a server checked the key. Use it to see whether your server is reaching us. |
+| Product ID | The BuiltByBit resource ID of the plugin. |
+| IP slots | How many server IP addresses are bound, out of your limit. ∞ means no limit. |
+| HWID | How many machines are bound, out of your limit. |
+
+The card shows counts only. It doesn't list the bound addresses.
+
+## IP and HWID slots
+
+The first server that uses a key binds its public IP address and machine ID (HWID). Each new server uses another slot until the limit is reached. After that, servers on a new IP address or machine fail with *Maximum number of IPs reached* or *Maximum number of HWIDs reached*. Servers that are already bound keep working.
+
+Private and local addresses, such as `192.168.x.x` or `127.0.0.1`, don't use a slot.
+
+You can't raise the limit yourself. If you need more servers on one key, ask in the [PandaScript Discord](https://discord.gg/CzJvE4G5cU).
+
+## Moving to a new host
+
+Open the **⋯** menu on the key card and pick one of these:
+
+- **Clear IPs** removes every bound IP address. Your servers bind again on their next start. You can do this at any time.
+- **Reset HWID & IP** removes every bound IP address and machine. Use it when you also moved to a new machine. You can do this **once every 7 days**. While you wait, the menu shows the date it is available again.
+
+After either one, restart your servers so they bind again.
+
+## Deleting a key
+
+**Delete license** removes the key for good. Any server using it stops working on its next check. Only do this if you no longer use the plugin, or support asked you to.

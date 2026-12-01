@@ -1,0 +1,27 @@
+---
+title: Key System
+description: Get and manage license keys for paid PandaScript plugins at key.pandascript.dev.
+---
+
+Paid PandaScript plugins, such as [VoiceSentinel](/voicesentinel/), need a license key. You get your keys from the Key System at [key.pandascript.dev](https://key.pandascript.dev). Keys are free with your BuiltByBit purchase.
+
+Each key belongs to your Discord account and to the BuiltByBit account that bought the plugin. You can hold one active key per plugin.
+
+## Getting a key
+
+1. Link your Discord account to the BuiltByBit account you bought the plugin with.
+2. Sign in to [key.pandascript.dev](https://key.pandascript.dev) with Discord.
+3. Press **Claim a key**, pick the plugin and press **Claim License**.
+4. Copy the key into the plugin's config. For VoiceSentinel, see [Getting your license key](/voicesentinel/plugin/getting-your-license-key/).
+
+[Claiming a key](/key-system/claiming-a-key/) has the full steps and what to do if the claim fails.
+
+## How keys are checked
+
+When your server starts, the plugin checks its key with PandaScript. The first time a key is used, it is bound to that server's public IP address and machine (HWID). Each key has a set number of IP slots, shown on your dashboard. When you move to a new host, free up the old slot from the dashboard. See [Managing your keys](/key-system/managing-your-keys/).
+
+If the check fails, the plugin prints the reason in your server console. [License errors](/key-system/license-errors/) lists each message and how to fix it.
+
+## Help
+
+Ask in the [PandaScript Discord](https://discord.gg/CzJvE4G5cU). If a claim fails, the claim window has a **Still stuck?** box with your Discord ID and the plugin. Paste it into your ticket.

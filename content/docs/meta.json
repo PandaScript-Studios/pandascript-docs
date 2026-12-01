@@ -9,6 +9,7 @@
     "rtpqueuepro",
     "pandasit",
     "panel-mcp",
-    "panel-passkeys"
+    "panel-passkeys",
+    "key-system"
   ]
 }
