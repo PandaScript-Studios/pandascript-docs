@@ -1,0 +1,15 @@
+{
+  "title": "PandaShop",
+  "description": "GUI shop with dynamic prices and sell tools",
+  "root": true,
+  "icon": "pandashop",
+  "pages": [
+    "index",
+    "getting-started",
+    "configuration",
+    "commands-permissions",
+    "placeholders",
+    "api",
+    "faq"
+  ]
+}

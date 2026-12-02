@@ -1,0 +1,58 @@
+---
+title: API and events
+description: Hook into PandaShop from your own plugin.
+---
+
+All prices in the API and events are in **minor units** — hundredths of one currency unit, so `1299` means
+`12.99`. This keeps every calculation exact; PandaShop only converts to a floating-point value at the Vault call.
+
+## ShopAPI
+
+Register-free. Load it from the Bukkit services manager:
+
+```java
+ShopAPI shop = org.bukkit.Bukkit.getServicesManager().load(ShopAPI.class);
+
+ShopItem item = shop.item("blocks", "diamond_block");
+long buy  = shop.buyPrice(item);    // the next unit, minor units, or -1 if not buyable
+long sell = shop.sellPrice(item);   // the next unit before multipliers, or -1 if not sellable
+long cost = shop.quoteBuy(item, 16); // 16 units now; dynamic items rise unit by unit
+int stock = shop.stock(item);       // -1 if the item has no stock
+
+shop.buy(player, item, 16);         // buys as the GUI does; call on the player's thread
+shop.sell(player, item, 16);        // sells up to 16 matching items; call on the player's thread
+```
+
+## Events
+
+### ShopPreTransactionEvent (cancellable)
+
+Fired before every buy and sell (including `/sell` and `/sellgui`), on the player's region thread. Cancel it
+to stop the trade, or change the total for the event's quantity. A sale can end up smaller than asked (a daily
+limit, or fewer items held); a changed sell total is then scaled down in proportion.
+
+```java
+@EventHandler
+public void onShop(ShopPreTransactionEvent e) {
+    if (e.getType() == ShopPreTransactionEvent.Type.BUY && e.getItem().equals("diamond_block")) {
+        e.setTotal(e.getTotal() / 2); // half price
+    }
+}
+```
+
+### ShopTransactionEvent
+
+Fired after a completed trade (money has changed hands). Carries the player, category, item, type, quantity
+and the total moved. Fired on the region/server thread.
+
+### ShopPriceChangeEvent
+
+Fired when an item's dynamic price changes — either a trade moved it or it drifted back toward base. Carries
+the old and new buy/sell prices. **Fired asynchronously.**
+
+### ShopRestockEvent
+
+Fired when an item is restocked (timer or `/shopadmin restock`). **Fired asynchronously.**
+
+Thread note: handlers for `ShopPriceChangeEvent` and `ShopRestockEvent` run off the main thread; do not touch
+the world or player inventories directly from them.

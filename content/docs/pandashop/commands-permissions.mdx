@@ -1,0 +1,35 @@
+---
+title: Commands and permissions
+description: Every PandaShop command and permission, with defaults.
+---
+
+`<angle brackets>` are required and `[square brackets]` are optional.
+
+## Commands
+
+| Command | What it does | Permission |
+|---|---|---|
+| `/shop` | Open the shop | `pandashop.use` |
+| `/shop <category>` | Open a category directly | `pandashop.use` |
+| `/shop log [player] [page]` | Your transaction history (a player's, with admin) | `pandashop.use` |
+| `/shop editor` | Add the item in your hand to a category | `pandashop.admin` |
+| `/sell hand` | Sell the stack in your hand | `pandashop.sell` |
+| `/sell all` | Sell everything sellable in your inventory | `pandashop.sell` |
+| `/sell gui` or `/sellgui` | Open a window to drop items into and sell | `pandashop.sell` |
+| `/shopadmin reload` | Reload config, messages and shop files | `pandashop.admin` |
+| `/shopadmin doctor` | Check the setup and report problems | `pandashop.admin` |
+| `/shopadmin restock` | Restock every stock item now | `pandashop.admin` |
+| `/shopadmin setprice <category> <item> <buy\|sell> <amount>` | Set a base price | `pandashop.admin` |
+| `/shopadmin setstock <category> <item> <amount>` | Set an item's stock | `pandashop.admin` |
+| `/shopadmin boost <multiplier> <minutes>` | Server-wide sell boost; 0 minutes turns it off | `pandashop.admin` |
+
+`/shopadmin` also answers to `/pshop` and `/psadmin`.
+
+## Permissions
+
+| Permission | Default | Meaning |
+|---|---|---|
+| `pandashop.use` | everyone | Open the shop and use `/shop` |
+| `pandashop.sell` | everyone | Use `/sell` and `/sellgui` |
+| `pandashop.admin` | op | Admin tools, the editor, and boosts |
+| `pandashop.multiplier.<n>` | — | Multiply a player's sell payout, e.g. `pandashop.multiplier.1.5`. The highest one a player holds wins, and it stacks with an active event boost. |

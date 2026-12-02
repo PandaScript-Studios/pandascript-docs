@@ -1,0 +1,41 @@
+---
+title: Getting started
+description: Install PandaShop, set up your first category, and open the shop.
+---
+
+PandaShop is a GUI shop for Paper, Purpur and Folia (Minecraft 1.20.6–26.x). Players buy and sell through a
+chest menu or from the command line, backed by a Vault economy.
+
+## Requirements
+
+- Paper, Purpur or Folia 1.20.6 to 26.x, on Java 21 or newer.
+- **Vault** and an economy plugin (for example EssentialsX). Without an economy the shop is disabled, and
+  `/shopadmin doctor` will tell you.
+- Optional: **PlaceholderAPI** for `%pandashop_...%` placeholders.
+
+## Install
+
+1. Put `PandaShop.jar` in your server's `plugins/` folder.
+2. Start the server once. PandaShop writes `config.yml`, `messages.yml` and two example files in `shops/`.
+3. Edit the files in `plugins/PandaShop/shops/` to build your shop (see [Configuration](configuration)).
+4. Run `/shopadmin reload`, or restart.
+
+Paid builds check a licence key from [key.pandascript.dev](https://key.pandascript.dev). Put it in
+`config.yml` under `license-key`. A build with no licence check prints a warning on startup.
+
+## Open the shop
+
+- `/shop` opens the category menu.
+- Click a category, then an item, to see its buy and sell prices.
+- Pick an amount (1, 8, 16, 32, 64 or a custom number) to buy or sell.
+
+## Sell quickly
+
+- `/sell hand` sells the stack you're holding.
+- `/sell all` sells everything in your inventory the shop buys.
+- `/sellgui` opens a window: drop items in, then close it to sell. Anything the shop doesn't buy is returned.
+
+## Check your setup
+
+Run `/shopadmin doctor`. It lists how many categories and items loaded, whether an economy is present, and any
+problems it finds (an item with no price, dynamic pricing with a zero step, and so on).

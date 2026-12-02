@@ -1,0 +1,92 @@
+---
+title: Configuration
+description: config.yml settings and the shop category files.
+---
+
+## config.yml
+
+Every key has a comment in the file. The main ones:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `license-key` | — | Your key.pandascript.dev key (paid builds). |
+| `storage.type` | `sqlite` | `sqlite` (a file here) or `mysql`. One database per server (see below). |
+| `storage.mysql.*` | — | Host, port, database, user, password, pool size, extra JDBC parameters. |
+| `quantities` | `[1, 8, 16, 32, 64]` | The amounts offered on an item's buy/sell screen. |
+| `confirm.buy` | `false` | Show a yes/no screen before a buy. |
+| `confirm.sell` | `true` | Show a yes/no screen before a sell. |
+| `sell-gui.rows` | `6` | Size of the `/sellgui` window (1–6). |
+| `restock-interval-seconds` | `3600` | How often stock is reset (0 = off). |
+| `drift-check-seconds` | `60` | How often dynamic prices drift back toward base. |
+| `update-checker` | `true` | Check for new versions and tell admins. |
+| `bstats` | `true` | Anonymous usage stats. |
+
+Each server needs its own database. PandaShop 1.0 does not share one shop between servers: a server pointed
+at a database another PandaShop server is using refuses to start and says so in the console. On MySQL,
+give each server its own database name.
+
+## Shop files
+
+Each file in `plugins/PandaShop/shops/` is one category. The file name (without `.yml`) is the category id
+used in commands and placeholders. A category:
+
+```yaml
+name: "<gold>Blocks"       # display name, MiniMessage
+icon: GRASS_BLOCK          # icon shown in the top menu
+rows: 6                    # menu size for this category
+items:
+  stone:
+    material: STONE
+    buy: "5"
+    sell: "1"
+```
+
+### Item options
+
+| Option | Meaning |
+|---|---|
+| `material` | The item, by material name. A bare material sells any plain item of that type. |
+| `item` | A full saved ItemStack instead of `material` (keeps name, enchants, model). |
+| `buy` | Buy price. Leave it out to make the item sell-only. |
+| `sell` | Sell price. Leave it out to make the item buy-only. |
+| `stock` | Starting stock. Omit for unlimited. Buying lowers it; selling raises it. |
+| `restock` | Amount to reset to on restock (defaults to the starting stock). |
+| `sell-limit` | Per-player daily cap on how many can be sold. |
+| `commands` | Console commands run on each buy. `{player}` is the buyer's name. |
+| `give-item` | `false` makes a buy only run the commands; the material is just the menu icon. Default `true`. |
+| `dynamic` | Dynamic pricing (see below). |
+| `slot` | A fixed menu slot, if you want to place the item yourself. |
+
+Prices are plain numbers like `5`, `12.5` or `900`. They are stored as exact minor units, never floating point.
+
+### Dynamic pricing
+
+Opt in per item. The price moves with net demand and drifts back to base when trading stops:
+
+```yaml
+    dynamic:
+      enabled: true
+      step: "1"               # price change per net unit bought/sold
+      min-buy: "600"          # bounds (default to half/4x the base if omitted)
+      max-buy: "1500"
+      min-sell: "300"
+      max-sell: "900"
+      drift-units: 5          # how far the net moves back toward 0 each interval
+      drift-interval-seconds: 300
+```
+
+Each unit bought moves the price up one step and each unit sold moves it down one step, so a trade of 64 is
+priced unit by unit. The last 7 days of prices are kept.
+
+### Prices that can't be exploited
+
+If an item can be both bought and sold, PandaShop only loads it when its sell price can never pass its buy
+price at any point: `sell`, `min-sell` and `max-sell` must each be at most `buy`, `min-buy` and `max-buy`.
+Together with unit-by-unit pricing, that means buying something and selling it straight back can never make
+money. A line that breaks the rule is skipped with a warning, and `/shopadmin doctor` lists it. Sell
+multipliers and boosts are capped the same way: a sale never pays more than buying the same items back costs.
+
+## Messages
+
+`messages.yml` holds every message in [MiniMessage](https://docs.advntr.dev/minimessage/format.html) format.
+Set any line to `""` to hide it. `<prefix>` is the prefix defined at the top.

@@ -1,0 +1,74 @@
+---
+title: FAQ and troubleshooting
+description: Common questions about PandaShop.
+---
+
+## The shop is disabled / players can't buy or sell
+
+PandaShop needs Vault and an economy plugin. Install both, then `/shopadmin reload`. `/shopadmin doctor`
+confirms whether an economy was found.
+
+## Does it work on Folia?
+
+Yes. Scheduling uses the region, entity and async schedulers correctly and `folia-supported: true` is set.
+Database and HTTP work runs off the main thread; inventory changes run on the player's own thread.
+
+## Does it support Bedrock players?
+
+Yes. The menus are plain chest GUIs that Geyser renders. No custom-model-only items are required.
+
+## Is money or inventory ever lost or duplicated?
+
+No. A buy is charged only once its stock is taken, and the items it pays for wait in the player's mailbox
+until they are in the inventory: a player who disconnects right after clicking buy gets them on their next
+join, or when they open `/shop`. A sale records the money owed in the database before paying it; if the server
+stops in between, it is paid at the next start, and if the economy refuses the payment the items go back.
+Stock and per-player daily limits are enforced atomically, so two players (or two Folia regions) buying the
+last unit at the same moment can't both succeed. `/sellgui` writes
+its contents to the database while the window is open, so a disconnect or even a `kill -9` returns the items
+exactly once.
+
+## What if the database goes down?
+
+Trades that can't be recorded are undone: a purchase is refunded, a sale gives the items back, and a
+`/sellgui` whose contents can't be saved is closed and handed back. Anything that can't be handed over at that
+moment (the player left, or the server is stopping) is recorded on the server's own disk and returned or paid
+at the next start or join. Menus and
+placeholders keep working from memory. When the server stops, PandaShop waits for queued database work to
+finish and logs anything it couldn't complete; the journals recover it at the next start.
+
+## I copied a server folder and PandaShop won't start on the copy
+
+Each PandaShop server keeps an id in `plugins/PandaShop/.server-id`, and a copied folder carries the same one.
+If the copy points at the same database while the original runs, it refuses to start. Delete `.server-id` on
+the copy and give it its own database.
+
+Copying a server folder also copies `journal.log`. Never run two copies against one economy, even with
+separate databases: each copy would act on the same journal entries (pay the same refund, return the same items).
+Start the copy with its own fresh `plugins/PandaShop` data instead.
+
+## What is `plugins/PandaShop/journal.log`?
+
+A small file PandaShop keeps on the server's own disk for the moments the database can't be trusted (it is
+down, or a write may have gone through even though it reported an error). It is what stops a sale from being
+paid twice or a /sellgui's items from coming back twice after such a failure, and it records anything still owed
+to a player. Don't delete it; PandaShop trims it itself at each start.
+
+## "Some items are waiting for you"
+
+The items couldn't all fit in your inventory. Free some space, then run `/shop` or rejoin.
+
+## Can several servers share one shop?
+
+Not in 1.0. Each server needs its own database (on MySQL, its own database name). A second server pointed at
+a database another PandaShop server is using refuses to start, so two servers never handle the same money.
+
+## A price shows odd decimals
+
+It won't — prices are stored as exact integer minor units. If a displayed value looks wrong, check the base
+price in the shop file and any dynamic bounds.
+
+## How do I reset a dynamic price?
+
+Trading drifts it back toward base on its own. To force it, set the base price with
+`/shopadmin setprice` (which reloads the item) or restart after clearing the `ps_dynamic` table.

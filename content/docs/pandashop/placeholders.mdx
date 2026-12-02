@@ -1,0 +1,18 @@
+---
+title: Placeholders
+description: PlaceholderAPI placeholders PandaShop provides.
+---
+
+With [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) installed, PandaShop registers
+the `pandashop` expansion. Prices are shown with two decimals and no currency symbol.
+
+| Placeholder | Value |
+|---|---|
+| `%pandashop_buy_<category>_<item>%` | Current buy price, or empty if the item can't be bought |
+| `%pandashop_sell_<category>_<item>%` | Current sell price, or empty if the item can't be sold |
+| `%pandashop_stock_<category>_<item>%` | Current stock, or empty if the item has no stock |
+| `%pandashop_sold_today_<category>_<item>%` | How many of the item the player has sold today |
+| `%pandashop_multiplier%` | The player's current sell multiplier, e.g. `1.50x` |
+
+`<category>` is the shop file name and `<item>` is the item's key in that file. For example, for the
+`diamond_block` item in `shops/blocks.yml`: `%pandashop_buy_blocks_diamond_block%`.
