@@ -58,7 +58,7 @@ const TOOLS = [
         product: {
           type: "string",
           description:
-            "Only search one product, by its URL slug: voicesentinel, pandaguard, velocityshield, pandaduels, pandacombat, rtpqueuepro, pandasit, panel-mcp or panel-passkeys.",
+            "Only search one product, by its URL slug: voicesentinel, pandaguard, velocityshield, pandaduels, pandacombat, pandateams, rtpqueuepro, pandasit, panel-mcp or panel-passkeys.",
         },
       },
       required: ["query"],

@@ -1,0 +1,45 @@
+---
+title: Getting started
+description: Install PandaTeams and make your first team.
+---
+
+PandaTeams adds teams to a Paper, Purpur or Folia server (1.20.6 up to 26.x, one jar for all of them). A team shares a Vault bank with a transaction log, a shared ender chest, named homes, alliances and enemies, wars and a banner, and it appears on a leaderboard.
+
+PandaTeams is a paid plugin. Put your key from [key.pandascript.dev](https://key.pandascript.dev) in `license-key` at the top of `config.yml`.
+
+## Requirements
+
+| What | Version |
+|---|---|
+| Server | Paper, Purpur or Folia |
+| Minecraft | 1.20.6 up to 26.x |
+| Java | 21 or newer |
+| Vault + an economy plugin | Optional, only for the team bank |
+| PlaceholderAPI | Optional, only for placeholders |
+
+## Install
+
+1. Put `PandaTeams.jar` in `plugins/`.
+2. (Optional) Install Vault and an economy plugin for the bank, and PlaceholderAPI for placeholders.
+3. Start the server once to write `config.yml` and `messages.yml`.
+4. Put your licence key in `config.yml`, then run `/teamadmin reload`.
+
+Run `/teamadmin doctor` to check what is set up: storage, Vault, PlaceholderAPI, the role and colour counts, and the licence state.
+
+## Your first team
+
+```
+/team create PANDA The Pandas
+/team invite Steve
+```
+
+Steve runs `/team join PANDA` to accept. From there:
+
+- `/team sethome base` sets a home; `/team home base` teleports the team to it.
+- `/team bank deposit 100` puts money in the team bank (needs Vault); `/team bank log` shows the history.
+- `/team echest` opens the shared ender chest.
+- `/team top` opens the leaderboard, `/team menu` the team menu.
+
+## Storage
+
+SQLite is the default and needs nothing; the data lives in `plugins/PandaTeams/data.db`. MySQL/MariaDB is also supported, one server per database — see [Configuration](./configuration).

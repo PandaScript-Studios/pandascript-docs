@@ -1,0 +1,107 @@
+---
+title: Commands and permissions
+description: Every command and permission node.
+---
+
+## Commands
+
+Everything is under `/team` (aliases `/t`, `/teams`). `/team help` shows the short list in game.
+
+### Team
+
+| Command | What it does |
+|---|---|
+| `/team create <tag> [name]` | Make a team. The tag is 2–6 letters or numbers by default. |
+| `/team disband` | Disband (run twice within 15 seconds to confirm). |
+| `/team info [tag]` | Show your team, or another by tag. |
+| `/team list` | List teams by score. |
+| `/team menu` | Open the team menu GUI. |
+
+### Members
+
+| Command | What it does |
+|---|---|
+| `/team invite <player>` | Invite a player (expires, see config). |
+| `/team join <tag>` | Accept an invite, or join an open team. |
+| `/team deny <tag>` | Decline an invite. |
+| `/team leave` | Leave (the owner must transfer or disband). |
+| `/team kick <player>` | Remove a member below your rank. |
+| `/team promote <player>` / `/team demote <player>` | Move a member along the role ladder, below your own rank. |
+| `/team transfer <player>` | Hand ownership to a member (run twice to confirm). |
+
+### Identity
+
+| Command | What it does |
+|---|---|
+| `/team rename <name>` | Change the display name. |
+| `/team tag <tag>` | Change the tag (cooldown and optional cost). |
+| `/team color <colour>` | Set the team colour. |
+| `/team banner` | Set the team banner from the item in your hand. |
+| `/team banner get` | Copy the team banner onto the blank banner of the same colour in your hand (uses that banner). |
+
+### Homes
+
+| Command | What it does |
+|---|---|
+| `/team sethome [name]` | Set a home at your location (default name `home`). |
+| `/team delhome <name>` | Delete a home. |
+| `/team home [name]` | Teleport to a home after the warm-up. |
+| `/team homes` | Open the homes GUI. |
+
+### Diplomacy and war
+
+| Command | What it does |
+|---|---|
+| `/team ally <tag>` | Request an alliance, or accept one. |
+| `/team ally remove <tag>` | Break an alliance. |
+| `/team enemy <tag>` / `/team enemy remove <tag>` | Mark or unmark an enemy. |
+| `/team war declare <tag>` | Declare war. |
+| `/team war accept <tag>` | Accept a declared war now. |
+| `/team war history` | Recent wars. |
+
+### Bank, chest and stats
+
+| Command | What it does |
+|---|---|
+| `/team bank deposit <amount>` / `/team bank withdraw <amount>` | Move money between you and the team bank (needs Vault). |
+| `/team bank log` | The transaction log GUI. |
+| `/team echest` | Open the shared ender chest. |
+| `/team ff` | Toggle friendly fire for your team. |
+| `/team top` | The leaderboard GUI. |
+
+### Chat
+
+| Command | What it does |
+|---|---|
+| `/tc [message]` | Send to team chat, or with no message toggle it on/off. |
+| `/ac [message]` | Send to ally chat, or toggle it. |
+
+### Admin
+
+`/teamadmin` (aliases `/ta`, `/pandateams`), needs `pandateams.admin`:
+
+| Command | What it does |
+|---|---|
+| `/teamadmin inspect <tag>` | Show a team's internals. |
+| `/teamadmin setbank <tag> <amount>` | Set a team's bank balance (writes a log row). |
+| `/teamadmin disband <tag>` | Disband a team. |
+| `/teamadmin kick <player>` | Remove a player from their team. |
+| `/teamadmin join <player> <tag>` | Force a player into a team. |
+| `/teamadmin chest <tag>` | Open any team's ender chest. |
+| `/teamadmin reload` | Re-read `config.yml` and `messages.yml`. |
+| `/teamadmin doctor` | Report configuration and hooks. |
+
+## Permissions
+
+| Permission | Default | What it grants |
+|---|---|---|
+| `pandateams.use` | everyone | Use `/team`, `/tc`, `/ac`. |
+| `pandateams.admin` | op | `/teamadmin`, the update notice on join, inviting hidden players. |
+| `pandateams.spy` | op | See team and ally chat. |
+| `pandateams.members.<n>` | — | A team this player owns may hold up to `n` members. |
+| `pandateams.homes.<n>` | — | A team this player owns may set up to `n` homes. |
+| `pandateams.allies.<n>` | — | A team this player owns may have up to `n` allies. |
+| `pandateams.color.<name>` | — | Use a colour locked to a permission. |
+| `pandateams.bypass.warmup` | op | Skip the home warm-up. |
+
+The `<n>` nodes are read from the owner and remembered while they are offline, so a team keeps the owner's caps even when they are away. Roles inside a team (who may invite, kick, use the bank and so on) are set under `roles:` in `config.yml`, separately from these Bukkit permissions.

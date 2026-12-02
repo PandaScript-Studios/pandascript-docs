@@ -1,0 +1,60 @@
+---
+title: API and events
+description: Read teams and listen to changes from another plugin.
+---
+
+PandaTeams exposes a read API through Bukkit's `ServicesManager` and a set of Bukkit events in `dev.pandascript.pandateams.api`.
+
+## The service
+
+```java
+import dev.pandascript.pandateams.api.TeamsAPI;
+import dev.pandascript.pandateams.team.Team;
+
+TeamsAPI api = Bukkit.getServicesManager().load(TeamsAPI.class);
+if (api != null) {
+    Team team = api.teamOf(player.getUniqueId());
+    if (team != null) {
+        player.sendMessage("You are in " + team.name() + " [" + team.tag() + "]");
+    }
+}
+```
+
+Methods: `teamOf(UUID)`, `teamByTag(String)`, `teamById(UUID)`, `inTeam(UUID)`, `roleOf(UUID)`, `sameTeam(UUID, UUID)`, `allied(UUID, UUID)`, `allTeams()`, `score(Team)`.
+
+Add PandaTeams as a `softdepend` (or `depend`) in your `plugin.yml`, and treat the API as compile-only.
+
+### Thread rules
+
+Reads are safe from any thread: the team cache uses concurrent maps and is the authoritative copy on this server. Do **not** mutate a `Team` directly — that bypasses persistence (and the bank balance is owned by the database, not the cache). To change a team, go through PandaTeams' own commands, or ask for a write method to be added.
+
+## Events
+
+All in `dev.pandascript.pandateams.api`. Cancel the cancellable ones to veto an action.
+
+| Event | Cancellable | When |
+|---|---|---|
+| `TeamCreateEvent` | yes | Before a team is stored. |
+| `TeamDisbandEvent` | yes | Before a team is disbanded. |
+| `TeamJoinEvent` | yes | Before a player joins. |
+| `TeamLeaveEvent` | no | After a player leaves; carries a `Reason` (`LEAVE`, `KICK`, `DISBAND`, `ADMIN`). |
+| `TeamRoleChangeEvent` | yes | Before a promote, demote or ownership transfer. |
+| `TeamAllyEvent` | yes | Before an alliance forms or breaks (`adding()`). |
+| `TeamBankTransactionEvent` | no | After a committed bank change; carries the type, amount and new balance. |
+| `TeamWarStartEvent` | yes | Before a war begins. |
+| `TeamWarEndEvent` | no | After a war ends; `winner()` is null on a draw. |
+| `TeamChatEvent` | yes | Before a team or ally message is delivered; the text can be edited. |
+| `TeamHomeTeleportEvent` | yes | Before a home teleport (after the warm-up). |
+
+Example — block alliances between two specific teams:
+
+```java
+@EventHandler
+public void onAlly(TeamAllyEvent e) {
+    if (e.adding() && isRival(e.team(), e.other())) {
+        e.setCancelled(true);
+    }
+}
+```
+
+`TeamBankTransactionEvent`, `TeamLeaveEvent` and `TeamWarEndEvent` fire after the fact and are not cancellable. `TeamChatEvent` is fired asynchronously (it comes from the chat thread); the others fire on the thread that owns the action.

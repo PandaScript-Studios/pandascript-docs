@@ -1,0 +1,36 @@
+---
+title: Placeholders
+description: The PlaceholderAPI expansion.
+---
+
+PandaTeams registers a PlaceholderAPI expansion with the identifier `pandateams` when PlaceholderAPI is installed. `/teamadmin doctor` says whether it was found.
+
+All of these read the player's own team unless noted. If the player is not in a team, most return an empty string (`has_team` returns `no`).
+
+| Placeholder | Value |
+|---|---|
+| `%pandateams_has_team%` | `yes` or `no`. |
+| `%pandateams_tag%` | The team tag. |
+| `%pandateams_name%` | The team display name. |
+| `%pandateams_color%` | The team's colour key. |
+| `%pandateams_role%` | The player's role display name. |
+| `%pandateams_members%` | Total members. |
+| `%pandateams_online%` | Members online on this server. |
+| `%pandateams_allies%` | Number of allied teams. |
+| `%pandateams_bank%` | Bank balance, two decimals. |
+| `%pandateams_kills%` | Team kills. |
+| `%pandateams_deaths%` | Team deaths. |
+| `%pandateams_score%` | The leaderboard score. |
+| `%pandateams_rank%` | The team's position on the leaderboard. |
+
+## Leaderboard
+
+`%pandateams_top_<n>_<field>%` reads the team at position `n` (1 is first), where `<field>` is `tag`, `name` or `score`:
+
+```
+%pandateams_top_1_name%  -> the leading team's name
+%pandateams_top_1_score% -> its score
+%pandateams_top_3_tag%   -> the third team's tag
+```
+
+An `n` past the number of teams returns an empty string.

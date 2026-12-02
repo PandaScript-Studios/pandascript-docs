@@ -1,0 +1,160 @@
+---
+title: Configuration
+description: Every option in config.yml, and how messages work.
+---
+
+`config.yml` is written on first start, with a comment on each option. This page covers the sections that need more than a line.
+
+## Storage
+
+```yaml
+storage:
+  type: sqlite   # sqlite (default) or mysql
+  mysql:
+    host: localhost
+    port: 3306
+    database: pandateams
+    user: root
+    password: ""
+```
+
+SQLite keeps everything in `plugins/PandaTeams/data.db`. MySQL (or MariaDB — use `type: mysql`) works the same way. Use one database per server: several servers sharing one database (network mode) is not supported in 1.0.0.
+
+## Teams, fees and limits
+
+```yaml
+teams:
+  tag-min-length: 2
+  tag-max-length: 6     # at most 16
+  name-max-length: 32   # at most 48
+  default-max-members: 10
+  default-max-homes: 1
+  default-max-allies: 5
+  creation-fee: 0.0
+  tag-change-cost: 0.0
+  tag-change-cooldown-seconds: 86400
+  invite-expire-seconds: 120
+```
+
+The `default-max-*` values apply when the owner has no `pandateams.members/homes/allies.<n>` permission. The owner's permission, when they have one, is stored on the team so the cap holds while they are offline.
+
+## Bank
+
+```yaml
+bank:
+  enabled: true
+  on-disband: owner   # owner = pay the balance to the owner; delete = it is lost
+  minimum-amount: 1.0
+```
+
+The bank needs Vault and an economy plugin. The economy may load before or after PandaTeams; it is looked up each time it is used. If money is due to a player while no economy can take it (for example a disband payout while the economy plugin is reloading), it is recorded in the database and paid as soon as an economy is available again (for a player the economy refuses while they are offline, when they next join). If the database can't take that record either, it goes to `plugins/PandaTeams/owed-journal.log` and is imported at the next start (a line that can't be read is moved to `owed-journal.bad` for you to check). Paid rows stay in `pt_owed` with `paid_at` set for 30 days, so nothing is paid twice. With `teams.creation-fee` or `tag-change-cost` set and no economy running, creating a team or changing a tag is refused rather than done for free. Every deposit and withdrawal changes the balance and writes its log row in one database transaction; if that write fails, the player's money is put back. If the economy plugin throws an error mid-payment, PandaTeams reads the player's balance to see whether the money moved; when it can't tell, it changes nothing more, logs a SEVERE line with the details and writes an `UNKNOWN` row to the bank log so staff can check that player by hand.
+
+## Ender chest
+
+```yaml
+ender-chest:
+  rows: 3
+  lock-timeout-seconds: 30
+```
+
+One member uses the chest at a time, enforced by a lock in the database that every write checks. While the chest is open, it is written about once a second after any change, together with the viewer's own inventory, so a crash cannot leave the chest and the player holding the same item. The lock is refreshed with each write; one not refreshed for `lock-timeout-seconds` is treated as stale. When a team is disbanded, everything in its ender chest is deleted (the disband confirmation says so). Lowering `rows` never deletes items: a chest holding more than the new size opens at its old size.
+
+## Homes
+
+```yaml
+homes:
+  warmup-seconds: 5
+  max-y: 320
+  blocked-worlds: []
+```
+
+The warm-up is cancelled by moving a block or taking damage. `pandateams.bypass.warmup` skips it.
+
+## Friendly fire
+
+```yaml
+friendly-fire:
+  default: false
+  protect-allies: true
+  trigger-attribute-seconds: 8
+```
+
+`default` is the starting value for a new team; a team toggles its own with `/team ff`. End crystals, respawn anchors, beds in the nether or end, and TNT are blamed on the player who set them off within the last `trigger-attribute-seconds`, so using them against a team-mate is blocked like a direct hit. With `protect-allies: true`, allies cannot hurt each other either.
+
+## Wars
+
+```yaml
+wars:
+  accept-timeout-minutes: 5
+  duration-minutes: 60
+  history-size: 10
+  win-commands: []
+  reward-min-kills: 3
+  reward-cooldown-hours: 24
+```
+
+A declared war starts when the target accepts, or after `accept-timeout-minutes` on its own. It lasts `duration-minutes`, then the team with more kills between the two sides wins; equal kills is a draw. Teams at war can hurt each other even if they are also allies.
+
+`win-commands` run from the console for each member of the winning team, with `%player%` and `%team%` (the team tag) replaced. To stop teams farming them, they run only when all of these hold:
+
+- the target accepted the war (a war that started on its own after the timeout pays nothing),
+- the winner got at least `reward-min-kills` kills (default 3),
+- and, per member, that player was not rewarded for any war in the last `reward-cooldown-hours` (default 24), so a new or second team doesn't reset it.
+
+A war won by forfeit, because the other team disbanded, never pays. Disbanding ends every war the team is in.
+
+## Score
+
+```yaml
+score:
+  weights:
+    kills: 3.0
+    deaths: -1.0
+    mob-kills: 0.2
+    blocks-placed: 0.01
+    blocks-broken: 0.01
+    playtime-hours: 1.0
+    bank: 0.001
+    members: 5.0
+```
+
+The leaderboard score is the weighted sum of these. Playtime is counted in hours.
+
+## Roles
+
+```yaml
+roles:
+  recruit:
+    display: "Recruit"
+    priority: 10
+    permissions: [home, echest]
+  member:
+    display: "Member"
+    priority: 20
+    permissions: [home, sethome, echest, bank-deposit, invite]
+  officer:
+    display: "Officer"
+    priority: 40
+    permissions: [home, sethome, echest, bank-deposit, bank-withdraw, invite, kick, ally, war]
+  owner:
+    display: "Owner"
+```
+
+Ranks are ordered by `priority`; a higher rank can act on a lower one. The `owner` rank is always the highest and holds every permission, whatever you list. `teams.default-role` sets the rank new members join at. The available permissions are: `invite`, `kick`, `promote`, `ally`, `bank-deposit`, `bank-withdraw`, `echest`, `home`, `sethome`, `ff`, `war`, `rename` (or `all`).
+
+## Colours
+
+```yaml
+colors:
+  red:
+    color: "<red>"
+  rainbow:
+    color: "<rainbow>"
+    permission: "pandateams.color.rainbow"
+```
+
+Each colour is a MiniMessage colour. Add a `permission` to lock one. `teams.default-color` sets the colour a new team starts with.
+
+## Messages
+
+`messages.yml` holds every message as [MiniMessage](https://docs.advntr.dev/minimessage/format.html). `<prefix>` is the prefix set at the top. Set any message to `""` to turn it off.

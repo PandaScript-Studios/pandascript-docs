@@ -1,0 +1,24 @@
+---
+title: FAQ and troubleshooting
+description: Common questions and fixes.
+---
+
+**The bank says it is off.** It needs Vault and an economy plugin. Install both and run `/teamadmin reload`. `/teamadmin doctor` shows whether Vault was found.
+
+**`/teamadmin doctor` says "DEVELOPMENT BUILD, no licence check".** That jar was built with no product id and has no licence gate. Use the release jar from your purchase and put your key in `license-key`.
+
+**Placeholders show as raw text.** PlaceholderAPI is not installed, or the expansion did not register. Install PlaceholderAPI and restart; check `doctor`.
+
+**Can I share teams across a network of servers?** Not in 1.0.0. Give each server its own database (SQLite, or its own MySQL database); two servers on one database are not supported.
+
+**"Someone on your team is using the ender chest right now."** One member uses the shared chest at a time. A lock left by a crash is cleared when the server starts again.
+
+**A home teleport keeps cancelling.** The warm-up is cancelled by moving a block or taking damage. Stand still, or give trusted ranks `pandateams.bypass.warmup`.
+
+**Can I change the member, home or ally limit?** Give the owner `pandateams.members.<n>`, `pandateams.homes.<n>` or `pandateams.allies.<n>`. The cap is remembered while the owner is offline. Without a permission the `default-max-*` values in `config.yml` apply.
+
+**Can I import teams from another plugin?** Not in 1.0.0.
+
+**Does it run on Spigot?** No. PandaTeams needs Paper, Purpur or Folia (1.20.6 to 26.x).
+
+**A team's limit did not update when I changed the owner's permission.** It refreshes when the owner next joins. Have them rejoin, or use `/teamadmin` to adjust.
