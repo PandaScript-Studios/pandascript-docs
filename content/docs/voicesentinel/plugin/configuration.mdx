@@ -19,7 +19,7 @@ Values shown as defaults are the ones in the `config.yml` that ships with 4.0.0.
 | **processor\_websocket\_url** | WebSocket URL of **your** processor in CUSTOM mode, for example `ws://192.168.1.5:28472` or `wss://processor.example.com`. Not used in LOCAL or PUBLIC mode. |
 | **processor\_discovery\_url** | Optional. Where the plugin fetches the PUBLIC pool directory. Not in the default file. Override only if directed. |
 | **server\_key** | **CUSTOM:** must match **`server.server_key`** in the processor's `config.json` (16 to 256 alphanumeric). **PUBLIC:** leave blank. **LOCAL:** not used. |
-| **server\_name** | Optional display name in Discord, alerts, Cloud and vendor telemetry (`server_label`). Set something readable (for example `Survival`) if you run several servers on one license. Empty = the server MOTD, then the server software name. After 3.11.1, telemetry sends `server_name` only when you set it, never the MOTD. |
+| **server\_name** | Optional display name in Discord, alerts, Cloud and vendor telemetry (`server_label`). Set something readable (for example `Survival`) if you run several servers on one license. Empty = the server MOTD, then the server software name. From 4.0.0, telemetry sends `server_name` only when you set it, never the MOTD. |
 
 <Callout>
 
@@ -393,7 +393,7 @@ Each report covers the time since the last one.
 | Timing | p50 and p95 of processing, speech-to-text and moderation time, and the sample count |
 | Window | Start and end time of the report |
 
-Up to 3.11.1 the plugin also sends the OS architecture, whether Cloud is on, how many online players accepted or denied the consent rules, and the MOTD as `server_name` when `server_name` is empty. After 3.11.1 it sends none of these, and it leaves out the timings when there was no voice traffic.
+Up to 3.11.1 the plugin also sends the OS architecture, whether Cloud is on, how many online players accepted or denied the consent rules, and the MOTD as `server_name` when `server_name` is empty. From 4.0.0 it sends none of these, and it leaves out the timings when there was no voice traffic.
 
 ### What is kept, and for how long
 
