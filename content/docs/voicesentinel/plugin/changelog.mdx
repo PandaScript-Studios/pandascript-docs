@@ -1,0 +1,43 @@
+---
+title: "Changelog"
+description: "What changed in each VoiceSentinel plugin release."
+---
+
+## 4.0.0
+
+Upgrading from 3.x needs no manual steps. See [Upgrading to 4.0](/voicesentinel/plugin/upgrading-to-4/).
+
+### New
+
+* **Public processor assignment.** In PUBLIC mode the plugin asks PandaScript which processor to use. PandaScript can move your server to another processor without a plugin update, and the plugin switches over without a gap in moderation. If assignment is not available, the plugin uses the public processor list as before. See [Public processors](/voicesentinel/plugin/public-processors/).
+* **VoiceSentinel Dedicated.** Reserved capacity on a capped pool for bigger servers, with a pinned processor and fallback to the standard pool. Available as an add-on on BuiltByBit. See [VoiceSentinel Dedicated](/voicesentinel/plugin/dedicated/).
+* **`/voicesentinel status`.** Shows the speech mode, processor link, pool and region, response times, and what was sent, answered and dropped in the last 10 minutes. See [Commands and permissions](/voicesentinel/plugin/commands-and-permissions/#voicesentinel-status).
+* **7 languages.** VoiceSentinel's own texts ship in English, Spanish, German, French, Brazilian Portuguese, Dutch and Polish. Pick one with `messages_language` in `config.yml`. See [Messages and translations](/voicesentinel/plugin/messages-and-translations/).
+* **VoiceSentinel Cloud 4.0 support.** Server health reports, Pardon and word-list changes from Cloud, and more reliable incident and action delivery. See [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/).
+
+### Changed
+
+* **Every text is in `messages.yml`.** The consent menu, the join privacy notice, the warn text and the appeal text moved out of `config.yml`. Command replies that were built into the plugin are now in `messages.yml` too.
+* **One message format.** All texts use MiniMessage, keys are one level with dashes (`alert-flagged`), and placeholders use braces (`{player}`). The old `<player>` form still works.
+* **Staff alert settings moved to `config.yml`.** The new `alerts` block replaces `alert_settings` in `messages.yml`.
+* **Every key in `config.yml` has a comment.** Upgraded configs get the comments for keys that had none. Your own comments are kept.
+* **Word list edits keep your layout.** Changes from the web dashboard, Cloud and network sync now edit `wordlist.txt` in place and keep your comments.
+* **PlasmoVoice:** voice is decoded off PlasmoVoice's network thread, so a busy server keeps voice chat smooth.
+* Less memory used while capturing speech, and less bandwidth to processors.
+* Cloud clips are smaller, so longer clips fit under the 2 MB upload limit.
+
+### Fixed
+
+* The plugin now reconnects when a processor closes the connection. Before, speech could be dropped until the connection timed out.
+* Cloud incidents waiting to be resent could sit in the queue until the next incident.
+* A muted player always gets exactly one appeal line, also when Cloud cannot take the incident.
+* A Cloud action sent twice is no longer run twice, also across a restart.
+
+### Upgrade notes
+
+* `config.yml` goes to version 19 and `messages.yml` to version 4. Both are migrated on the first start.
+* Your old `messages.yml` is kept as `config/messages.yml.3x.bak`. `config.yml` is edited in place, so take your own copy first if you want one.
+* `consent.title`, `consent.rules` and the other consent texts, `privacy-msg`, `moderation.warn_message` and `moderation.appeal_message` are no longer read from `config.yml`. The migration moves your texts to `messages.yml`.
+* If you changed any message, check it in `messages.yml` after the first start.
+* No permissions changed. `/voicesentinel status` uses `voicesentinel.admin`.
+* The On-Server engine is unchanged (1.1.1).

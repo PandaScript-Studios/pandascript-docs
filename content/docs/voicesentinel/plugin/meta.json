@@ -3,10 +3,14 @@
   "defaultOpen": true,
   "pages": [
     "installation",
+    "upgrading-to-4",
     "getting-your-license-key",
     "config-builder",
+    "public-processors",
+    "dedicated",
     "on-server-mode",
     "configuration",
+    "messages-and-translations",
     "moderation-and-escalation",
     "consent",
     "storage",
@@ -20,6 +24,7 @@
     "placeholders",
     "data-export",
     "updating",
+    "changelog",
     "try-it",
     "developer-api",
     "troubleshooting"

@@ -1,0 +1,33 @@
+---
+title: "Public processors"
+description: "How PUBLIC mode picks a processor in VoiceSentinel 4.0, how PandaScript can move your server without a plugin update, and what older plugins do."
+---
+
+In PUBLIC mode (`processor_connection_mode: PUBLIC`, the default) your server uses the shared PandaScript processor pool. There is nothing to set up.
+
+## How a processor is chosen
+
+From 4.0, the plugin asks PandaScript which processor to use each time it connects. PandaScript picks one with room for your server.
+
+* **Moves without an update.** PandaScript can move your server to another processor, for example when one is busy or under maintenance. The plugin connects to the new processor before it leaves the old one, so moderation keeps running. You do not need to update the plugin or restart the server.
+* **Fallback.** If PandaScript cannot assign a processor, the plugin picks one from the public processor list, as 3.x did. It tries assignment again on the next connect.
+* **Busy pool.** If no processor has room, the plugin waits and tries again. Moderation is paused until it connects.
+
+## Older plugins
+
+3.x plugins keep working. They pick a processor from the public processor list as before. They cannot be moved without a reconnect, and they cannot use [VoiceSentinel Dedicated](/voicesentinel/plugin/dedicated/).
+
+## Check the connection
+
+Run `/voicesentinel status` (needs `voicesentinel.admin`, also works from the console). In PUBLIC mode it shows:
+
+* **Connection:** Connected, Connecting or Not connected.
+* **Pool:** the pool name and processor number. It says **Dedicated** on a Dedicated processor, and **Processor list** when the plugin fell back to the list.
+* **Region:** where the processor is.
+* **Response time** and **traffic** for the last 10 minutes.
+
+See [Commands and permissions](/voicesentinel/plugin/commands-and-permissions/#voicesentinel-status) for every line.
+
+## Privacy
+
+In PUBLIC mode, audio is sent to the PandaScript pool to be turned into text. To keep audio on your own machine, use [On-Server Mode](/voicesentinel/plugin/on-server-mode/) (`LOCAL`) or [your own processor](/voicesentinel/processor/installation/) (`CUSTOM`). Neither mode uses the public pool, so this page does not apply to them.

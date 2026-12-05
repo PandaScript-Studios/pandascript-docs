@@ -1,6 +1,6 @@
 ---
 title: "VoiceSentinel Cloud"
-description: "VoiceSentinel Cloud: incident history, audio clips, a Discord bot with buttons, remote unmute and extend, and player appeals."
+description: "VoiceSentinel Cloud: incident history, clips, staff sign-in with Discord, health alerts, player profiles, a Discord bot with /vs commands, false-positive tuning, evidence links, appeals and a weekly digest."
 ---
 
 
@@ -10,11 +10,12 @@ It is off until you turn it on.
 
 ## What it does
 
-* **Incidents.** Every flag and mute from every server on your license, in one feed. Each one has the transcript, the matched words, the tier and strike, and whether it was unconfirmed. You can search and filter by server.
+* **Incidents.** Every flag and mute from every server on your license, in one feed. Each one has the transcript, the matched words, the tier and strike, and whether it was unconfirmed. You can search and filter by server. The feed refreshes on its own.
 * **Clips.** A short audio clip of the flagged moment, when `cloud.upload_clips` is on.
-* **Discord bot.** Incidents are posted to a staff channel with **Unmute**, **Extend 1h** and **Dismiss** buttons. The server applies the action within seconds.
-* **Remote unmute and extend.** Done from Discord or from the dashboard. The plugin polls for them. They work with either mute enforcement mode (LuckPerms is only needed with `mutes.enforcement: LUCKPERMS`).
-* **Appeals.** A muted player gets a private link that shows what was heard and the mute length. The player can write a message (up to 1000 characters). Staff approve or deny it in Discord or the dashboard. Approving an appeal unmutes the player on all your servers.
+* **Discord bot.** Incidents are posted to a staff channel with buttons. Staff can also look up and act on players with [`/vs` commands](#discord-commands).
+* **Remote actions.** Unmute, mute, extend and pardon from Discord or the dashboard. The plugin picks them up within seconds. They work with either mute enforcement mode (LuckPerms is only needed with `mutes.enforcement: LUCKPERMS`).
+* **Appeals.** A muted player gets a private link that shows what was heard and the mute length. The player can write a message (up to 1000 characters). Staff approve or deny it in Discord or the dashboard, with an optional note the player sees on the appeal page. Approving an appeal unmutes the player on all your servers.
+* **Staff sign-in, activity log, health alerts, player profiles, tuning, evidence links and a weekly digest.** New in Cloud 4.0. See below.
 
 Incidents, clips and appeals are deleted after 30 days.
 
@@ -46,15 +47,15 @@ Run `/voicesentinel reload`.
 <Step>
 ### Sign in to the dashboard
 
-Go to [cloud.pandascript.dev](https://cloud.pandascript.dev) and sign in with your license key. Generate a Discord link code. The code is valid for 15 minutes and works once.
+Go to [cloud.pandascript.dev](https://cloud.pandascript.dev) and sign in with your license key, or with the Discord account you bought VoiceSentinel with. Generate a Discord link code. The code is valid for 15 minutes and works once.
 
 </Step>
 <Step>
 ### Add the bot to Discord
 
-Add the VoiceSentinel bot to your Discord server with the link on the Cloud site. In your staff channel, run `/link` with the code. You can choose the channel and a staff role.
+Add the VoiceSentinel bot to your Discord server with the link on the Cloud site. In your staff channel, run `/link` with the code (needs Manage Server). You can choose the channel and a staff role.
 
-People with the staff role, or Manage Server, can use the buttons.
+People with the staff role, or Manage Server, can use the buttons and the `/vs` commands.
 
 </Step>
 </Steps>
@@ -66,19 +67,129 @@ People with the staff role, or Manage Server, can use the buttons.
 | Option | Default | What it does |
 |--------|---------|--------------|
 | **cloud.enabled** | `false` | Turns Cloud on. |
-| **cloud.upload_clips** | `true` | Uploads an audio clip with each incident. Clips over 2 MB are not sent. |
-| **cloud.appeal_links** | `true` | Gives muted players Cloud's appeal link. When off, they get `moderation.appeal_message`. |
+| **cloud.upload\_clips** | `true` | Uploads an audio clip with each incident. Clips over 2 MB are not sent. |
+| **cloud.appeal\_links** | `true` | Gives muted players Cloud's appeal link. When off, they get the `appeal-message` text from `messages.yml`. |
 
 Set `server_name` so your servers have readable names in the feed.
 
+## Staff sign-in and roles
+
+Staff sign in to the dashboard with Discord, so you never share the license key.
+
+| Role | Who | Can |
+|------|-----|-----|
+| **Owner** | Whoever signs in with the license key, or the Discord account that bought the license | Everything, including staff, Discord link, word-list changes and revoking evidence links |
+| **Moderator** | Staff you add on the **Team** page, and anyone with your linked Discord server's staff role | Act on incidents, appeals and players, and share evidence |
+| **Viewer** | Staff you add on the **Team** page as viewers | Look only |
+
+* To add someone, enter their Discord user ID on the **Team** page and pick Moderator or Viewer.
+* Staff are removed 30 days after their last sign-in.
+* Access through the staff role ends at the next sign-in once the person loses the role or leaves your Discord server. Unlinking Discord, or linking a different server or role, ends it straight away.
+* Owners stay signed in for up to 7 days, staff for up to 1 day.
+
+## Activity log
+
+The **Activity** tab shows who did what in the last 30 days, from the dashboard and from Discord: unmutes, mutes, pardons, dismissals, false positives, appeal decisions, word-list changes, evidence links, staff changes and sign-ins.
+
+## Player profiles
+
+Click a player to see the last 30 days across all your servers: incidents, mutes, appeals and their strike pattern.
+
+Moderators can act on every server at once:
+
+* **Mute** for 30 minutes, 1 hour, 1 day or 7 days.
+* **Unmute everywhere.**
+* **Pardon** clears their strikes. Needs VoiceSentinel 4.0 on the server.
+
+Servers that are offline get the action when they next connect.
+
+## Health alerts
+
+Cloud tells you when moderation stops on a server. You get a Discord message, and the **Overview** page shows the state of each server. Cloud alerts when:
+
+* the server stops reporting for 10 minutes,
+* the processor link has been down for 5 minutes,
+* the On-Server engine failed,
+* the license check is failing, or
+* nothing has been transcribed for 2 hours while players are in voice chat.
+
+A second message says when the server is back to normal. A server you stop normally shows as stopped, with no alert.
+
+The **Server health** table shows each server's mode (public pool, [Dedicated](/voicesentinel/plugin/dedicated/), On-Server or your own processor), the pool and processor, typical response time, and when the last transcript came in.
+
+Health needs VoiceSentinel 4.0. 3.x servers show "Update to VoiceSentinel 4.0 to see health".
+
+## False positives and tuning
+
+Incidents have a **False positive** button in Discord and on the dashboard. It dismisses the incident, lifts the mute everywhere if it is still active, and counts the words involved.
+
+The **Tuning** card on the **Overview** page lists the words marked as false positives most often in the last 30 days. The owner can, for each word:
+
+* **Require Double Check**, so the word only acts when the [second check](/voicesentinel/plugin/moderation-and-escalation/#unconfirmed-hits) confirms it,
+* **Move to mild**, or
+* **Remove** it from the word list.
+
+The change is sent to every server on VoiceSentinel 4.0 and applied there. Cloud never changes a list on its own. A server that takes its word lists from a main server through [network sync](/voicesentinel/plugin/configuration/#network-sync) refuses the change and reports why.
+
+## Evidence links
+
+**Share evidence** on an incident makes a read-only link to its transcript and clip, for ban appeals or network staff. Moderators can create one.
+
+* It expires after 1 to 7 days (7 by default), and never outlives the incident's 30 days.
+* The **Team** page lists every link, when it expires and how often it was opened. The owner can revoke a link there.
+* Search engines are told not to index it.
+
+Anyone with the link can read the transcript and play the clip until it expires.
+
+## Discord commands
+
+All `/vs` replies are only visible to you, and need Manage Server or the staff role set with `/link`.
+
+| Command | What it does |
+|---------|--------------|
+| `/vs player <player>` | A player's incidents, mute state and strikes from the last 30 days, with a link to their profile. |
+| `/vs mute <player> <duration> [reason]` | Mutes on every server. Durations: 30 min, 1 hour, 1 day, 7 days. |
+| `/vs unmute <player> [reason]` | Unmutes on every server. |
+| `/vs recent` | The last 10 incidents. |
+| `/link code:<code> [channel] [staff_role]` | Links your Discord server (Manage Server). |
+| `/vsstatus` | Whether this Discord server is linked. |
+
+Buttons on alerts:
+
+* **Mutes:** Unmute, Extend 1h, 1d or 7d, False positive, Dismiss.
+* **Flags:** False positive, Dismiss.
+* **Appeals:** approve or deny.
+
+If the bot cannot post to the alert channel, for example because it lost access, the dashboard tells you what to fix.
+
+## Weekly digest
+
+Every Monday the bot posts a summary of the past week to your alert channel: flags, mutes, appeals (and how many were approved), the false-positive rate, top words, repeat offenders and counts per server. It is only sent when at least one of your servers was online that week.
+
+The **Overview** page also has a 30-day chart by day and tier.
+
 ## Check the status
 
-`/voicesentinel cloud` (needs `voicesentinel.admin`) shows whether Cloud is enabled, whether your license is entitled, the last contact, queued incidents and the last error.
+`/voicesentinel cloud` (needs `voicesentinel.admin`) shows whether Cloud is enabled, whether your license is entitled, the last contact, queued incidents and the last error. `/voicesentinel status` includes a Cloud line too.
 
 If the license does not include Cloud, the console says so and links to the listing.
+
+## Plugin versions
+
+3.x plugins keep working with Cloud. These need VoiceSentinel 4.0:
+
+* server health and health alerts,
+* **Pardon** from Cloud,
+* word-list changes from the **Tuning** card.
+
+4.0 also makes Cloud more reliable: an incident sent twice after a network error is stored once, a remote action never runs twice (also across a restart), the plugin checks for actions faster while there is activity and slower when it is quiet, and longer clips fit under the 2 MB limit.
 
 ## Privacy
 
 The plugin sends transcripts of flagged moments, the matched words, the player name and UUID, and clips if you leave them on. It does not send continuous voice, and nothing from players who are not flagged. In [On-Server Mode](/voicesentinel/plugin/on-server-mode/) the audio is still processed on your server. Only flagged clips leave it, and only with `upload_clips` on.
+
+From 4.0 the plugin also sends the server's moderation health: mode, pool, processor, connection state, response time, time since the last transcript, and how many players are in voice chat. That is a count, never who.
+
+For staff who sign in with Discord, Cloud keeps their Discord user ID, name, role and last sign-in. Staff actions are kept in the activity log for 30 days.
 
 Tell your players. See the [Cloud privacy policy](https://cloud.pandascript.dev/privacy) for what is stored, how long, and who can see it. You can write your own rules into the [consent menu](/voicesentinel/plugin/consent/).

@@ -21,10 +21,28 @@ Main command: **/voicesentinel** (aliases: **/vs**, **/voicesent**).
 | **/voicesentinel test** | Setup checker (admin). Lists the speech mode, speech link, consent mode, license, voice chat mod, LuckPerms (only flagged when your settings need it), On-Server engine, Discord webhook and [data export](/voicesentinel/plugin/data-export/), then how many problems it found. **`/voicesentinel test webhook`** sends a test Discord message. |
 | **/voicesentinel license &lt;key&gt;** | Activates your license key without a restart and saves it to `config.yml`. Console or admin. Only works while the plugin has no valid key. See [Getting your license key](/voicesentinel/plugin/getting-your-license-key/). |
 | **/voicesentinel debug &lt;player&gt;** | Shows why an online player is or is not moderated: consent, bypass permission, voice mute (admin). |
+| **/voicesentinel status** | Shows the speech mode, the processor link, the pool, response times and the last 10 minutes of traffic (admin, 4.0+). See [below](#voicesentinel-status). |
 | **/voicesentinel cloud** | Shows [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/) status: enabled, entitled, last contact, queued incidents, last error (admin). |
 | **/voicesentinel webuser list** | Console/RCON: list web dashboard accounts. |
 | **/voicesentinel webuser delete &lt;username&gt;** | Console/RCON: remove a web account and its sessions. |
 | **/voicesentinel webuser …** | Other subcommands: **`create`**, **`setpassword`**, **`setrole`**, **`setuplink`** (console/RCON only). See [Web dashboard](/voicesentinel/plugin/web-dashboard/). |
+
+### /voicesentinel status
+
+New in 4.0. Shows how speech is being processed right now. Needs `voicesentinel.admin` and works from the console.
+
+| Line | What it shows |
+|------|---------------|
+| **Mode** | PUBLIC, LOCAL (On-Server) or CUSTOM. |
+| **Connection** | Connected, Connecting or Not connected. |
+| **Pool** | PUBLIC only. The pool name and processor number. **Dedicated** on a [Dedicated](/voicesentinel/plugin/dedicated/) processor. **Processor list** when the plugin could not get an assignment and picked from the public list. |
+| **Region** | PUBLIC only. Where the processor is. |
+| **Protocol** | The version of the processor connection. |
+| **Response time (10 min)** | Median and slowest 5% time from speech to result, and how many results that is based on. Says "No results yet" when nobody has spoken. |
+| **Last 10 min** | Pieces of speech sent, results received, and how many were dropped. |
+| **Cloud** | Only when [Cloud](/voicesentinel/plugin/voicesentinel-cloud/) is on. Linked, Connecting, not included in this license, or the last error. |
+
+Use `/voicesentinel test` to check the whole setup, and `/voicesentinel status` to see how the processor link is doing. The texts are in `messages.yml` under `status-...`.
 
 ### Player command
 
@@ -46,7 +64,7 @@ See [Voice reports & transcript buffer](/voicesentinel/plugin/voice-reports/) fo
 
 **vcmute**, **unvcmute**, **pardon** and **history** work on offline players too. Give the name of anyone the server has seen before, the name with or without the Bedrock (Floodgate) `.` prefix, or their UUID. A mute on an offline player applies when they join. **debug** needs the player online.
 
-Reload and stats need **voicesentinel.reload** / **voicesentinel.stats**. Vcmute/unvcmute need **voicesentinel.vcmute**. Pardon, history and mutes need **voicesentinel.pardon**, **voicesentinel.history** and **voicesentinel.mutes**. Discordtest, updatecheck, test, debug, cloud, license, **webuser**, and the main command need **voicesentinel.admin**.
+Reload and stats need **voicesentinel.reload** / **voicesentinel.stats**. Vcmute/unvcmute need **voicesentinel.vcmute**. Pardon, history and mutes need **voicesentinel.pardon**, **voicesentinel.history** and **voicesentinel.mutes**. Discordtest, updatecheck, test, debug, status, cloud, license, **webuser**, and the main command need **voicesentinel.admin**.
 
 ## Permissions
 

@@ -30,8 +30,6 @@ moderation:
     mild: [report, warn, mute]
     moderate: [warn, mute]
     severe: [mute]
-  warn_message: "&cPlease keep voice chat respectful."
-  appeal_message: "&7To appeal, contact staff."
   appeal_url: ""
   network_strikes: true
 ```
@@ -41,7 +39,7 @@ Each list is a ladder of steps. A player's first strike in a tier uses step 1, t
 | Step | What it does |
 |------|--------------|
 | **report** | Staff alerts, Discord webhooks and [custom commands](/voicesentinel/plugin/custom-commands/) only. Nothing is sent to the player. |
-| **warn** | Sends `warn_message` to the player. Staff alerts and commands run too. |
+| **warn** | Sends the `warn` message from `messages.yml` to the player. Staff alerts and commands run too. |
 | **mute** | Voice-mutes the player. The length comes from the [mute ladder](#mute-ladder). Needs LuckPerms only if `mutes.enforcement` is `LUCKPERMS`. |
 
 Strikes are counted per player and per tier. Only strikes inside the last `window_minutes` count. A mild strike does not count towards a moderate or severe ladder.
@@ -106,9 +104,9 @@ The key is the offense number. After the last tier, mutes last `max_tier_duratio
 
 ## Appeal message
 
-After every automatic mute the player gets `moderation.appeal_message`. Set `appeal_url` to make it a clickable link.
+After every automatic mute the player gets the `appeal-message` text from `messages.yml`. Set `moderation.appeal_url` in `config.yml` to make it a clickable link. In 3.x the text was `moderation.appeal_message` in `config.yml`.
 
-If [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/) is on and `cloud.appeal_links` is true, the player gets Cloud's own appeal link instead. A player never gets both.
+If [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/) is on and `cloud.appeal_links` is true, the player gets Cloud's own appeal link instead. A player never gets both. From 4.0, if Cloud cannot take the mute (for example Cloud is unreachable for 30 seconds, or the license does not include Cloud), the player gets `appeal-message` instead, so every muted player gets exactly one appeal line.
 
 Both messages are skipped when `custom_commands.auto_mute_builtin.player_message` is `false`.
 

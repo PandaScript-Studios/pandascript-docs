@@ -1,0 +1,29 @@
+---
+title: "VoiceSentinel Dedicated"
+description: "VoiceSentinel Dedicated: reserved processor capacity for bigger servers on PUBLIC mode, with fallback to the standard pool."
+---
+
+VoiceSentinel Dedicated is an add-on for bigger servers that use [PUBLIC mode](/voicesentinel/plugin/public-processors/). It gives your server reserved room on a separate pool that only takes a limited number of servers.
+
+## What you get
+
+* **Reserved capacity.** The Dedicated pool is capped, so it does not fill up with other servers at busy times.
+* **A pinned processor.** Your server stays on the same Dedicated processor instead of being placed wherever there is room.
+* **Fallback.** If Dedicated is down, your server is moved to the standard public pool until it is back. Moderation keeps running.
+
+## Requirements
+
+* VoiceSentinel 4.0 or newer. 3.x plugins use the public processor list and cannot be placed on Dedicated.
+* `processor_connection_mode: PUBLIC`. LOCAL and CUSTOM modes do not use the public pool.
+
+## Buy it
+
+Dedicated is an add-on on the [VoiceSentinel listing on BuiltByBit](https://builtbybit.com/resources/voicesentinel-voicechat-moderation.72862/). Pricing and purchase are there.
+
+It uses your existing VoiceSentinel license. There is nothing to change in `config.yml`.
+
+## Check it is active
+
+Run `/voicesentinel status`. On Dedicated the **Pool** line says **Dedicated**. If it shows a normal pool name, your server is on the standard pool, for example while Dedicated is down.
+
+With [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/), the server health table on the dashboard also shows **Dedicated** as the mode.

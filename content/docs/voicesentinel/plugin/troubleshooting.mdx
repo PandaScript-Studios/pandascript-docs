@@ -13,9 +13,10 @@ description: "Run /voicesentinel test."
 
 **“Processor not connected” / no transcripts**  
 - Run **`/voicesentinel test`**. It shows the mode, whether the speech link is connected and any other setup problem in red.  
+- Run **`/voicesentinel status`** (4.0+). It shows the connection, the pool and processor, response times and how much speech was dropped in the last 10 minutes.  
 - **PUBLIC / CUSTOM:** the processor (or pool) must be reachable from the Minecraft host. For a self-hosted processor try **`curl http://host:port/health`**.  
 - **CUSTOM:** **processor_websocket_url** must be correct (`ws://` or `wss://`). **server_key** in **`config.yml`** must match **`server.server_key`** in **`config.json`**. Check processor logs for auth failures.  
-- **PUBLIC:** **processor_connection_mode** must be **`PUBLIC`**. Ensure the plugin version is supported by the pool. Check **`processor_discovery_url`** if you overrode it.  
+- **PUBLIC:** **processor_connection_mode** must be **`PUBLIC`**. Ensure the plugin version is supported by the pool. Check **`processor_discovery_url`** if you overrode it. If no processor has room, the plugin waits and retries on its own. See [Public processors](/voicesentinel/plugin/public-processors/).  
 - **LOCAL:** see [On-Server Mode](#on-server-mode) below.  
 - Firewall: outbound TCP from the game server to the processor (or pool) must be allowed.
 
@@ -109,3 +110,8 @@ description: "Run /voicesentinel test."
 - Unconfirmed hits never run commands.  
 - **CommandWhitelist** (or similar): allow the command root for **console**.  
 - Watch the server log for **“Custom command was not handled”** or dispatch errors after a flag.
+
+**Messages show raw tags or colour codes**  
+- From 4.0 texts use MiniMessage (`<red>`), not `&` colour codes. See [Messages and translations](/voicesentinel/plugin/messages-and-translations/).  
+- A YAML error in the messages file makes VoiceSentinel use the built-in texts. The console names the file. Fix it and run **`/voicesentinel reload`**.  
+- After switching **`messages_language`**, edit the file for that language (`messages_de.yml` and so on). Edits in `messages.yml` are not copied over.

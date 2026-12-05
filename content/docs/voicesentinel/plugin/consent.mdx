@@ -7,10 +7,10 @@ The `consent` block sets how players agree to voice moderation.
 
 | Mode | What happens |
 |------|--------------|
-| **NOTICE** (default) | Joining counts as consent. The player sees `privacy-msg` on join. |
+| **NOTICE** (default) | Joining counts as consent. The player sees the `privacy-notice` message on join. |
 | **GUI** | The player confirms or denies in a menu. Their voice is never processed unless they accept. |
 
-In both modes `privacy-join-msg` and `privacy-msg` control the join notice.
+In both modes `privacy-join-msg` in `config.yml` turns the join notice on or off. Its text is `privacy-notice` in `messages.yml`.
 
 ## Config
 
@@ -22,38 +22,50 @@ consent:
   on_deny: IGNORE
   # Raise this after changing your rules to ask everyone again.
   rules_version: 1
-  title: "&8Voice chat rules"
-  accept_name: "&aI accept"
-  deny_name: "&cI do not accept"
-  rules_name: "&bVoice chat rules"
-  rules:
-    - "&7Voice chat is moderated automatically."
-    - "&7Your voice is converted to text and checked"
-    - "&7against the server rules."
-  accepted_message: "&aAccepted. Voice chat is enabled."
-  denied_message: "&eDeclined. Your voice is not processed. Change this with /voiceconsent."
-  muted_message: "&eDeclined. You can hear voice chat, but nobody can hear you. Change this with /voiceconsent."
-  kick_message: "&cYou must accept the voice chat rules to play on this server."
-  notice_mode_message: "&7Voice chat is moderated. Your voice is converted to text and checked."
 ```
 
-Text uses `&` colour codes.
+## Texts
+
+From 4.0 the menu texts and the join notice are in `config/messages.yml` (or the file for your [language](/voicesentinel/plugin/messages-and-translations/)), in MiniMessage format:
+
+```yaml
+privacy-notice: |-
+  <aqua><bold>Voice chat notice</bold></aqua>
+  <gray>This server moderates voice chat with VoiceSentinel.</gray>
+  <gray>Your voice is converted to text and checked against the server rules.</gray>
+  <gray>To opt out, disable your voice chat mod (Simple Voice Chat or PlasmoVoice).</gray>
+consent-title: "<dark_gray>Voice chat rules</dark_gray>"
+consent-accept: "<green>I accept</green>"
+consent-deny: "<red>I do not accept</red>"
+consent-rules-button: "<aqua>Voice chat rules</aqua>"
+consent-rules:
+  - "<gray>Voice chat is moderated automatically.</gray>"
+  - "<gray>Your voice is converted to text and checked</gray>"
+  - "<gray>against the server rules.</gray>"
+consent-accepted: "<green>Accepted. Voice chat is enabled.</green>"
+consent-denied: "<yellow>Declined. Your voice is not processed. Change this with /voiceconsent.</yellow>"
+consent-denied-muted: "<yellow>Declined. You can hear voice chat, but nobody can hear you. Change this with /voiceconsent.</yellow>"
+consent-kick: "<red>You must accept the voice chat rules to play on this server.</red>"
+consent-notice: "<gray>Voice chat is moderated. Your voice is converted to text and checked.</gray>"
+```
+
+In 3.x these were `privacy-msg` and the `consent.title`, `consent.rules` and `consent.*_message` keys in `config.yml`. The 4.0 upgrade moves your texts over. See [Upgrading to 4.0](/voicesentinel/plugin/upgrading-to-4/).
 
 ## GUI mode
 
-A new player gets a menu with three items: accept, the rules (a book with the lines from `rules`), and deny.
+A new player gets a menu with three items: accept, the rules (a book with the lines from `consent-rules`), and deny.
 
 * Pressing Escape is not an answer. The menu opens again until the player chooses.
 * **Accept**: voice is moderated.
 * **Deny** with `on_deny: IGNORE`: the player stays on the server. Their voice is not processed.
-* **Deny** with `on_deny: KICK`: the player is removed with `kick_message`. They get the menu again on their next join.
-* **Deny** with `on_deny: MUTE` (3.11+): the player stays and hears voice chat, but nobody hears them. They get `muted_message`. Players who have not answered yet are muted too, so nobody talks unmoderated while the menu is open. Works with Simple Voice Chat and PlasmoVoice.
+* **Deny** with `on_deny: KICK`: the player is removed with `consent-kick`. They get the menu again on their next join.
+* **Deny** with `on_deny: MUTE` (3.11+): the player stays and hears voice chat, but nobody hears them. They get `consent-denied-muted`. Players who have not answered yet are muted too, so nobody talks unmoderated while the menu is open. Works with Simple Voice Chat and PlasmoVoice.
 
 Answers are saved in `plugins/VoiceSentinel/consent.properties`.
 
 ## /voiceconsent
 
-`/voiceconsent` (alias `/vconsent`) needs no permission. In GUI mode it opens the menu again so a player can change their answer. In NOTICE mode it shows `notice_mode_message`.
+`/voiceconsent` (alias `/vconsent`) needs no permission. In GUI mode it opens the menu again so a player can change their answer. In NOTICE mode it shows `consent-notice`.
 
 ## rules_version
 
