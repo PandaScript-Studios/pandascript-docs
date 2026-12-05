@@ -10,10 +10,11 @@ Upgrading from 3.x needs no manual steps. See [Upgrading to 4.0](/voicesentinel/
 ### New
 
 * **Public processor assignment.** In PUBLIC mode the plugin asks PandaScript which processor to use. PandaScript can move your server to another processor without a plugin update, and the plugin switches over without a gap in moderation. If assignment is not available, the plugin uses the public processor list as before. See [Public processors](/voicesentinel/plugin/public-processors/).
-* **VoiceSentinel Dedicated.** Reserved capacity on a capped pool for bigger servers, with a pinned processor and fallback to the standard pool. Available as an add-on on BuiltByBit. See [VoiceSentinel Dedicated](/voicesentinel/plugin/dedicated/).
+* **VoiceSentinel Dedicated.** Reserved capacity on a capped pool for bigger servers, with a pinned processor and fallback to the standard pool. Coming soon as an add-on on BuiltByBit. See [VoiceSentinel Dedicated](/voicesentinel/plugin/dedicated/).
 * **`/voicesentinel status`.** Shows the speech mode, processor link, pool and region, response times, and what was sent, answered and dropped in the last 10 minutes. See [Commands and permissions](/voicesentinel/plugin/commands-and-permissions/#voicesentinel-status).
 * **7 languages.** VoiceSentinel's own texts ship in English, Spanish, German, French, Brazilian Portuguese, Dutch and Polish. Pick one with `messages_language` in `config.yml`. See [Messages and translations](/voicesentinel/plugin/messages-and-translations/).
 * **VoiceSentinel Cloud 4.0 support.** Server health reports, Pardon and word-list changes from Cloud, and more reliable incident and action delivery. See [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/).
+* **`/voicesentinel help`.** Lists the commands you have permission to use, with tab completion.
 
 ### Changed
 
@@ -25,6 +26,11 @@ Upgrading from 3.x needs no manual steps. See [Upgrading to 4.0](/voicesentinel/
 * **PlasmoVoice:** voice is decoded off PlasmoVoice's network thread, so a busy server keeps voice chat smooth.
 * Less memory used while capturing speech, and less bandwidth to processors.
 * Cloud clips are smaller, so longer clips fit under the 2 MB upload limit.
+* Silence before and after speech is trimmed before audio is sent, so processors get less audio to transcribe.
+* The voice report book takes its texts from `messages.yml`, so it follows `messages_language`.
+* When you switch `messages_language`, lines you changed in your old messages file are copied into the new language's file when it is first created.
+* `telemetry.enabled: false` now turns off bStats too.
+* Telemetry sends `server_name` only when you set it. It no longer falls back to your MOTD.
 
 ### Fixed
 
