@@ -413,7 +413,7 @@ telemetry:
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| **telemetry.enabled** | `true` | Set **`false`** and restart to stop telemetry. After 3.11.1 this also turns off bStats. |
+| **telemetry.enabled** | `true` | Set **`false`** and restart to stop telemetry. From 4.0.0 this also turns off bStats. |
 
 The URL, retry count and backoff are **fixed in the plugin** (license API host + `/api/metrics`, 2 retries, 2 s then 5 s). Telemetry is best-effort. A failure never affects moderation, license validation or console warnings.
 
@@ -424,7 +424,7 @@ If you run a **network** of servers, set **`network_sync.server_id`** (and **`se
 The plugin also reports to [bStats](https://bstats.org) (plugin id 27222): bStats' standard server statistics plus four VoiceSentinel charts: processed audio, flagged words, processor mode and whether the web dashboard is on. bStats publishes these totals on its site.
 
 - Up to 3.11.1, bStats runs even with `telemetry.enabled: false`. Turn it off with `enabled: false` in `plugins/bStats/config.yml`, which covers every plugin on the server.
-- After 3.11.1, `telemetry.enabled: false` turns it off too.
+- From 4.0.0, `telemetry.enabled: false` turns it off too.
 
 ### Public IP lookup
 
