@@ -29,8 +29,6 @@ Upgrading from 3.x needs no manual steps. See [Upgrading to 4.0](/voicesentinel/
 * Silence before and after speech is trimmed before audio is sent, so processors get less audio to transcribe.
 * The voice report book takes its texts from `messages.yml`, so it follows `messages_language`.
 * When you switch `messages_language`, lines you changed in your old messages file are copied into the new language's file when it is first created.
-* `telemetry.enabled: false` now turns off bStats too.
-* Telemetry sends `server_name` only when you set it. It no longer falls back to your MOTD.
 
 ### Fixed
 

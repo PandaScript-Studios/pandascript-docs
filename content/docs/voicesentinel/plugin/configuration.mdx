@@ -19,7 +19,7 @@ Values shown as defaults are the ones in the `config.yml` that ships with 4.0.0.
 | **processor\_websocket\_url** | WebSocket URL of **your** processor in CUSTOM mode, for example `ws://192.168.1.5:28472` or `wss://processor.example.com`. Not used in LOCAL or PUBLIC mode. |
 | **processor\_discovery\_url** | Optional. Where the plugin fetches the PUBLIC pool directory. Not in the default file. Override only if directed. |
 | **server\_key** | **CUSTOM:** must match **`server.server_key`** in the processor's `config.json` (16 to 256 alphanumeric). **PUBLIC:** leave blank. **LOCAL:** not used. |
-| **server\_name** | Optional display name in Discord, alerts, Cloud and vendor telemetry (`server_label`). Set something readable (for example `Survival`) if you run several servers on one license. Empty = the server MOTD, then the server software name. From 4.0.0, telemetry sends `server_name` only when you set it, never the MOTD. |
+| **server\_name** | Optional display name in Discord, alerts, Cloud and vendor telemetry (`server_label`). Set something readable (for example `Survival`) if you run several servers on one license. Empty = the server MOTD, then the server software name. |
 
 <Callout>
 
@@ -387,13 +387,13 @@ Each report covers the time since the last one.
 | Group | Fields |
 |-------|--------|
 | Keys | A SHA-256 fingerprint of your license key, the product, and a random per-install id (`hwid`, saved in `plugins/VoiceSentinel/.hwid`) |
-| Server | The server IP, `server_name`, `network_sync.server_id`, plugin and config version, Minecraft version, server software, Java version, CPU cores, processor mode, speech mode (`on_server`, `pool` or `custom`), voice backend, consent mode, integrity check state, whether the plugin is enabled, and how many keyword commands are configured |
+| Server | The server IP, `server_name` (the MOTD when `server_name` is empty), `network_sync.server_id`, plugin and config version, Minecraft version, server software, Java version, CPU cores, processor mode, speech mode (`on_server`, `pool` or `custom`), voice backend, consent mode, integrity check state, whether the plugin is enabled, and how many keyword commands are configured |
 | Counters | Utterances, transcripts, flags, profanity-only flags, mutes, staff alerts, voice reports, keyword commands run, processor reconnects and auth failures, dropped audio, live detections, hits the second check confirmed or rejected, and transcripts per detected language (top 10, as ISO codes) |
 | Snapshot | Online player count, voice sessions, whether the processor is connected and whether the local engine is ready |
 | Timing | p50 and p95 of processing, speech-to-text and moderation time, and the sample count |
 | Window | Start and end time of the report |
 
-Up to 3.11.1 the plugin also sends the OS architecture, whether Cloud is on, how many online players accepted or denied the consent rules, and the MOTD as `server_name` when `server_name` is empty. From 4.0.0 it sends none of these, and it leaves out the timings when there was no voice traffic.
+Up to 3.11.1 the plugin also sends the OS architecture, whether Cloud is on, and how many online players accepted or denied the consent rules. From 4.0.0 it sends none of these, and it leaves out the timings when there was no voice traffic.
 
 ### What is kept, and for how long
 
@@ -413,7 +413,7 @@ telemetry:
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| **telemetry.enabled** | `true` | Set **`false`** and restart to stop telemetry. From 4.0.0 this also turns off bStats. |
+| **telemetry.enabled** | `true` | Set **`false`** and restart to stop telemetry. bStats has its own switch, below. |
 
 The URL, retry count and backoff are **fixed in the plugin** (license API host + `/api/metrics`, 2 retries, 2 s then 5 s). Telemetry is best-effort. A failure never affects moderation, license validation or console warnings.
 
@@ -423,8 +423,7 @@ If you run a **network** of servers, set **`network_sync.server_id`** (and **`se
 
 The plugin also reports to [bStats](https://bstats.org) (plugin id 27222): bStats' standard server statistics plus four VoiceSentinel charts: processed audio, flagged words, processor mode and whether the web dashboard is on. bStats publishes these totals on its site.
 
-- Up to 3.11.1, bStats runs even with `telemetry.enabled: false`. Turn it off with `enabled: false` in `plugins/bStats/config.yml`, which covers every plugin on the server.
-- From 4.0.0, `telemetry.enabled: false` turns it off too.
+`telemetry.enabled: false` does not turn bStats off. Turn it off with `enabled: false` in `plugins/bStats/config.yml`, which covers every plugin on the server.
 
 ### Public IP lookup
 
