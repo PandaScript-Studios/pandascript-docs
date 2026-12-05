@@ -77,6 +77,8 @@ The plugin still contacts these hosts:
 
 * The engine and model download hosts, on a fresh install.
 * The PandaScript license server, to check your license and for [telemetry](/voicesentinel/plugin/configuration/#telemetry-vendor-analytics).
+* `ifconfig.me`, once per start, only if `server-ip` in `server.properties` is empty or `0.0.0.0` ([public IP lookup](/voicesentinel/plugin/configuration/#public-ip-lookup)).
+* [bStats](/voicesentinel/plugin/configuration/#bstats), unless you turn it off.
 * `cloud.pandascript.dev`, only if you turn on [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/).
 
 Players are told about moderation by the join notice or the [consent menu](/voicesentinel/plugin/consent/).
