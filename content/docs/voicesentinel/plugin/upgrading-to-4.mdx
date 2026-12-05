@@ -9,9 +9,9 @@ You do not need to change anything by hand. On the first start of 4.0 the plugin
 
 <Steps>
 <Step>
-### Back up config.yml
+### Your old files are kept
 
-The plugin keeps a copy of your old `messages.yml`, but it edits `config.yml` in place. If you want a copy of the 3.x `config.yml`, take one now.
+On the first start the plugin saves your 3.x `config.yml` as `config.yml.3x.bak`, next to it, and your old `messages.yml` as `config/messages.yml.3x.bak`. It never overwrites an existing backup.
 
 </Step>
 <Step>
@@ -79,6 +79,6 @@ Everything else keeps your values. New defaults only apply to new installs.
 
 ## Going back to 3.x
 
-3.x expects the old layout. To go back, put the 3.x jar back, restore the `config.yml` copy you took, and rename `config/messages.yml.3x.bak` to `messages.yml`.
+3.x expects the old layout. To go back, put the 3.x jar back, rename `config.yml.3x.bak` to `config.yml`, and rename `config/messages.yml.3x.bak` to `messages.yml`.
 
 See the [4.0.0 changelog](/voicesentinel/plugin/changelog/) for everything that changed.

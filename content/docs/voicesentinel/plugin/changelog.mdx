@@ -36,7 +36,7 @@ Upgrading from 3.x needs no manual steps. See [Upgrading to 4.0](/voicesentinel/
 ### Upgrade notes
 
 * `config.yml` goes to version 19 and `messages.yml` to version 4. Both are migrated on the first start.
-* Your old `messages.yml` is kept as `config/messages.yml.3x.bak`. `config.yml` is edited in place, so take your own copy first if you want one.
+* Your old files are kept: `config.yml` as `config.yml.3x.bak` and `messages.yml` as `config/messages.yml.3x.bak`.
 * `consent.title`, `consent.rules` and the other consent texts, `privacy-msg`, `moderation.warn_message` and `moderation.appeal_message` are no longer read from `config.yml`. The migration moves your texts to `messages.yml`.
 * If you changed any message, check it in `messages.yml` after the first start.
 * No permissions changed. `/voicesentinel status` uses `voicesentinel.admin`.
