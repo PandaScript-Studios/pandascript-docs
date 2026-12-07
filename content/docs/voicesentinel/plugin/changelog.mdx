@@ -3,6 +3,17 @@ title: "Changelog"
 description: "What changed in each VoiceSentinel plugin release."
 ---
 
+## 4.1.0
+
+Upgrading from 4.0 needs no manual steps. `config.yml` and `messages.yml` gain the new keys on the first start.
+
+### New
+
+* **VoiceSentinel Network.** With VoiceSentinel Cloud, turn on Network alerts and your staff are told when a player who joins was flagged on other VoiceSentinel servers in the last 30 days. Optional stricter ladder for players with severe or staff-confirmed flags. See [VoiceSentinel Network](/voicesentinel/plugin/voicesentinel-network/).
+* **`network.share_transcripts`.** On the public or Dedicated pool, also share what was said with the Network. Off by default.
+* **`/vs pardon` clears Network flags.** Pardoning a player also clears the Network flags from your server.
+* **Consent line.** The consent notice and the rules menu say that voice flags are shared with the Network (`consent-network-line`, `consent-network-transcripts-line`). The staff alert is `network-alert`.
+
 ## 4.0.0
 
 Upgrading from 3.x needs no manual steps. See [Upgrading to 4.0](/voicesentinel/plugin/upgrading-to-4/).

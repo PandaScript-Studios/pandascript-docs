@@ -19,7 +19,7 @@ Coming from 3.x? 4.0 moves every text into `messages.yml` and adds a few keys. I
 
 On start the plugin upgrades `config.yml` itself. It adds the blocks that are new and leaves your values alone. Your comments and layout stay as they are. The console says `Config migrated.` when something changed.
 
-`config-version` shows where the file is. Version 19 is the current one for 4.0.0. Each step adds:
+`config-version` shows where the file is. Version 20 is the current one for 4.1.0. Each step adds:
 
 | Version | Adds |
 |---------|------|
@@ -31,8 +31,9 @@ On start the plugin upgrades `config.yml` itself. It adds the blocks that are ne
 | 17 | `mutes`, `data_export` and `audio_capture.max_utterance_seconds` |
 | 18 | `consent.on_deny: MUTE` and its text (3.11) |
 | 19 | `messages_language` and `alerts`. Moves the consent texts, `privacy-msg`, `warn_message` and `appeal_message` to `messages.yml`. Adds a comment to every key that had none (4.0) |
+| 20 | `network.share_transcripts` (4.1) |
 
-`messages.yml` has its own `config-version` (now 4). Version 2 adds the keys for mutes, staff tools, the license and `/voicesentinel test`. Version 4 rebuilds the file in the 4.0 layout and keeps your old one as `messages.yml.3x.bak`. Migrations keep your edits.
+`messages.yml` has its own `config-version` (now 5). Version 2 adds the keys for mutes, staff tools, the license and `/voicesentinel test`. Version 4 rebuilds the file in the 4.0 layout and keeps your old one as `messages.yml.3x.bak`. Version 5 adds the VoiceSentinel Network texts (4.1). Migrations keep your edits.
 
 Do not edit `config-version`.
 
