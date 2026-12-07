@@ -1,0 +1,75 @@
+---
+title: "VoiceSentinel Network"
+description: "Voice flags shared between VoiceSentinel servers, so VoiceSentinel Cloud staff know when a player flagged on other servers joins."
+---
+
+Servers that use the public or Dedicated processors share their voice flags with the VoiceSentinel Network. With [VoiceSentinel Cloud](/voicesentinel/plugin/voicesentinel-cloud/), your staff can read it: when a player joins, they learn whether that player was flagged on other servers in the last 30 days.
+
+## What is shared
+
+When VoiceSentinel flags a player on a server that uses the public or Dedicated pool, it shares:
+
+* the player's Minecraft UUID
+* how serious the flag was (mild, moderate or severe)
+* when it happened
+
+What the player said is only shared if the server owner turns it on:
+
+```yaml
+network:
+  share_transcripts: false
+```
+
+Set `share_transcripts: true` in `config.yml` to include it. Audio is never shared.
+
+Servers in [On-Server Mode](/voicesentinel/plugin/on-server-mode/) or on their own processor share nothing.
+
+The VoiceSentinel Network is not [Network sync](/voicesentinel/plugin/configuration/#network-sync), which links your own servers to one dashboard.
+
+## What your staff see
+
+Reading the Network needs VoiceSentinel Cloud. When a player with a record joins, staff with `voicesentinel.alerts` get a message like this:
+
+> Steve was flagged 5 times on 2 other servers in the last 30 days (1 severe, 1 confirmed by staff).
+
+The **Network** tab in the Cloud dashboard lists players who joined your servers in the last 30 days and have a record. Open a player to see each flag: how serious it was, when, whether staff confirmed it, and what was said where the other server shares that.
+
+Nobody ever sees which server a flag came from.
+
+What you do with an alert is up to you. Flags are automatic and can be wrong, so check before you act. The Network never mutes or bans anyone on its own.
+
+## Rules that keep it fair
+
+* **Two servers before it counts.** A player only shows up once they were flagged on at least two servers other than yours. One server cannot put a player on the Network alone.
+* **30 days.** Flags are deleted 30 days after they happened.
+* **Mistakes are undone.** A flag is removed when the server runs `/vs pardon` on the player, when staff mark the incident as a **False positive**, or when the player's appeal is approved.
+* **Confirmed by staff.** In Cloud, a moderator can press **Confirm** on an incident after checking it. Other servers see that the flag was confirmed.
+
+## Turn on Network alerts
+
+1. Sign in to [cloud.pandascript.dev](https://cloud.pandascript.dev) as the owner.
+2. On the **Overview** page, open the **VoiceSentinel Network** card.
+3. Read the terms, tick the box and press **Turn on Network alerts**.
+4. Run `/voicesentinel reload` on each server, or restart them, so the plugin picks up the change.
+
+## Stricter ladder
+
+On the Network card the owner can turn on **Stricter ladder**. When a player with a severe or staff-confirmed flag on other servers is on your server, their next hit is treated as one strike higher, up to the top of your [ladder](/voicesentinel/plugin/moderation-and-escalation/). For example, a first moderate hit that would normally warn them mutes them instead. It only applies while they are online.
+
+## Tell your players
+
+On servers that use the public or Dedicated pool, VoiceSentinel adds this line to the [consent](/voicesentinel/plugin/consent/) notice and rules menu:
+
+> Voice flags on this server are shared with the VoiceSentinel Network for 30 days.
+
+When `share_transcripts` is on, it uses this line instead:
+
+> Voice flags on this server, including what was said, are shared with the VoiceSentinel Network for 30 days.
+
+You can change the wording in `messages.yml` under `consent-network-line` and `consent-network-transcripts-line`. The staff alert is `network-alert`.
+
+See the [Cloud privacy policy](https://cloud.pandascript.dev/privacy) for what is shared, for how long, and how a player can challenge a flag.
+
+## Turn off Network alerts
+
+Press **Turn off Network alerts** on the card. Your staff stop getting alerts and the Network tab disappears. Turning them on again means accepting the terms again.

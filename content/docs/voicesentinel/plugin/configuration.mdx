@@ -273,6 +273,15 @@ cloud:
   appeal_links: true
 ```
 
+## VoiceSentinel Network (`network`)
+
+On the public or Dedicated pool, voice flags are always shared with the VoiceSentinel Network (player UUID, how serious, when). Set `share_transcripts: true` to also share what was said. This is not the same as [Network sync](#network-sync). See [VoiceSentinel Network](/voicesentinel/plugin/voicesentinel-network/).
+
+```yaml
+network:
+  share_transcripts: false
+```
+
 ## Transcript buffer
 
 Rolling **in-memory** transcripts per player. Used for the **web dashboard** moderation view and for **`/reportvoice`**. Independent of **`voice_report.enabled`**.
