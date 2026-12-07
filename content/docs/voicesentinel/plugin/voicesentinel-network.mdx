@@ -7,10 +7,10 @@ Servers that use the public or Dedicated processors share their voice flags with
 
 ## What is shared
 
-When VoiceSentinel flags a player on a server that uses the public or Dedicated pool, it shares:
+When the public or Dedicated processors flag a player, they share:
 
 * the player's Minecraft UUID
-* how serious the flag was (mild, moderate or severe)
+* how serious the flag was (mild, or severe when it would mute)
 * when it happened
 
 What the player said is only shared if the server owner turns it on:
@@ -20,9 +20,11 @@ network:
   share_transcripts: false
 ```
 
-Set `share_transcripts: true` in `config.yml` to include it. Audio is never shared.
+Set `share_transcripts: true` in `config.yml` to include it. This needs VoiceSentinel 4.1 or later; older versions never share what was said. Audio is never shared.
 
 Servers in [On-Server Mode](/voicesentinel/plugin/on-server-mode/) or on their own processor share nothing.
+
+Flags are shared by the processor, so this applies to every VoiceSentinel version that uses the public or Dedicated pool, not only 4.1.
 
 The VoiceSentinel Network is not [Network sync](/voicesentinel/plugin/configuration/#network-sync), which links your own servers to one dashboard.
 
@@ -42,7 +44,7 @@ What you do with an alert is up to you. Flags are automatic and can be wrong, so
 
 * **Two servers before it counts.** A player only shows up once they were flagged on at least two servers other than yours. One server cannot put a player on the Network alone.
 * **30 days.** Flags are deleted 30 days after they happened.
-* **Mistakes are undone.** A flag is removed when the server runs `/vs pardon` on the player, when staff mark the incident as a **False positive**, or when the player's appeal is approved.
+* **Mistakes are undone.** A flag stops counting, and what was said is deleted, when staff pardon the player, mark the incident as a **False positive**, or approve the player's appeal. Pardoning with `/vs pardon` in game needs 4.1 or later; on older versions, pardon from the Cloud dashboard.
 * **Confirmed by staff.** In Cloud, a moderator can press **Confirm** on an incident after checking it. Other servers see that the flag was confirmed.
 
 ## Turn on Network alerts
@@ -58,7 +60,7 @@ On the Network card the owner can turn on **Stricter ladder**. When a player wit
 
 ## Tell your players
 
-On servers that use the public or Dedicated pool, VoiceSentinel adds this line to the [consent](/voicesentinel/plugin/consent/) notice and rules menu:
+From 4.1, on servers that use the public or Dedicated pool, VoiceSentinel adds this line to the [consent](/voicesentinel/plugin/consent/) notice and rules menu:
 
 > Voice flags on this server are shared with the VoiceSentinel Network for 30 days.
 
@@ -67,6 +69,8 @@ When `share_transcripts` is on, it uses this line instead:
 > Voice flags on this server, including what was said, are shared with the VoiceSentinel Network for 30 days.
 
 You can change the wording in `messages.yml` under `consent-network-line` and `consent-network-transcripts-line`. The staff alert is `network-alert`.
+
+Older versions share flags but do not show this line. If you have not updated, tell your players in your rules.
 
 See the [Cloud privacy policy](https://cloud.pandascript.dev/privacy) for what is shared, for how long, and how a player can challenge a flag.
 
