@@ -5,8 +5,10 @@
   "icon": "panel-mcp",
   "pages": [
     "index",
+    "---Get started---",
     "installation",
     "connecting-clients",
+    "---Reference---",
     "tools-and-scopes",
     "configuration",
     "for-developers",

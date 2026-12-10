@@ -3,5 +3,12 @@
   "description": "License keys for paid PandaScript plugins",
   "root": true,
   "icon": "key-system",
-  "pages": ["index", "claiming-a-key", "managing-your-keys", "license-errors"]
+  "pages": [
+    "index",
+    "---Guides---",
+    "claiming-a-key",
+    "managing-your-keys",
+    "---Reference---",
+    "license-errors"
+  ]
 }

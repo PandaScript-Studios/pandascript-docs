@@ -5,8 +5,10 @@
   "icon": "pandacombat",
   "pages": [
     "index",
+    "---Get started---",
     "getting-started",
     "configuration",
+    "---Reference---",
     "commands-permissions",
     "placeholders",
     "api",

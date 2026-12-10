@@ -5,7 +5,9 @@
   "icon": "rtpqueuepro",
   "pages": [
     "index",
+    "---Get started---",
     "installation",
+    "---Reference---",
     "configuration",
     "commands-and-permissions",
     "placeholders"

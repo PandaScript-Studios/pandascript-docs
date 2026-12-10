@@ -5,17 +5,21 @@
   "icon": "pandaguard",
   "pages": [
     "index",
+    "---Get started---",
     "quick-start",
     "plugin-installation",
     "plugin-configuration",
-    "commands-and-permissions",
+    "---Protection---",
     "anti-bot-and-verification",
     "bedrock-players",
-    "dashboard",
     "account-shield-and-vpn-pass",
     "appeals-and-linked-networks",
+    "---Dashboard and integrations---",
+    "dashboard",
     "alerts-and-webhooks",
     "api",
+    "---Reference---",
+    "commands-and-permissions",
     "privacy-and-data-sources",
     "troubleshooting"
   ]

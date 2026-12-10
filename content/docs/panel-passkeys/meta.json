@@ -5,9 +5,11 @@
   "icon": "panel-passkeys",
   "pages": [
     "index",
+    "---Get started---",
     "installation",
     "configuration",
     "for-your-users",
+    "---Reference---",
     "troubleshooting"
   ]
 }

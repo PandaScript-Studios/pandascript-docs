@@ -2,14 +2,17 @@
   "title": "Processor",
   "defaultOpen": true,
   "pages": [
+    "---Get started---",
     "installation",
     "config-builder",
+    "pterodactyl-setup",
+    "running-the-processor",
+    "---Setup---",
     "configuration",
     "huggingface-models",
-    "running-the-processor",
     "securing-your-processor",
     "certbot",
-    "pterodactyl-setup",
+    "---Reference---",
     "updating-the-egg",
     "troubleshooting"
   ]

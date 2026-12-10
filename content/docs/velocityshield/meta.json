@@ -5,9 +5,11 @@
   "icon": "velocityshield",
   "pages": [
     "index",
+    "---Get started---",
     "installation",
     "pandaguard",
     "built-in-checks",
+    "---Reference---",
     "configuration",
     "commands-and-permissions",
     "troubleshooting"

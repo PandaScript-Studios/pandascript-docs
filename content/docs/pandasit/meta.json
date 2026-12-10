@@ -3,5 +3,10 @@
   "description": "Sit on stairs",
   "root": true,
   "icon": "pandasit",
-  "pages": ["index", "configuration", "commands-and-permissions"]
+  "pages": [
+    "index",
+    "---Reference---",
+    "configuration",
+    "commands-and-permissions"
+  ]
 }
